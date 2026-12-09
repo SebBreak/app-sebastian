@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Finanzas & Turnos — Sebastián</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background-color: #09090b; color: #f4f4f5; font-family: system-ui, -apple-system, sans-serif; }
+    input, select { color-scheme: dark; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+  </style>
+</head>
+<body class="pb-24 select-none">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+    <div>
+      <h1 class="text-base font-bold tracking-tight text-white">Control Sebastián</h1>
+      <p id="sync-status" class="text-[11px] text-amber-400">Conectando a Firebase...</p>
+    </div>
+    <span id="header-date" class="text-xs text-zinc-400 bg-zinc-900 px-2.5 py-1 rounded-full border border-zinc-800"></span>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-lg mx-auto p-4 space-y-5">
+
+    <!-- ==================== PESTAÑA 1: RESUMEN ==================== -->
+    <section id="tab-resumen" class="space-y-4">
+      <!-- Tarjetas principales -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5">
+          <p class="text-xs text-zinc-400">Disponible Total</p>
+          <p id="kpi-disponible" class="text-xl font-bold text-emerald-400 mt-1">S/ 0,00</p>
+          <p class="text-[10px] text-zinc-500 mt-0.5">Efectivo + Cuentas</p>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5">
+          <p class="text-xs text-zinc-400">Trabajo Por Cobrar</p>
+          <p id="kpi-por-cobrar" class="text-xl font-bold text-amber-400 mt-1">S/ 0,00</p>
+          <p id="kpi-cobrado-sub" class="text-[10px] text-zinc-500 mt-0.5">Cobrado: S/ 0,00</p>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5">
+          <p class="text-xs text-zinc-400">Deudas Restantes</p>
+          <p id="kpi-deudas" class="text-xl font-bold text-rose-400 mt-1">S/ 0,00</p>
+          <p class="text-[10px] text-zinc-500 mt-0.5">Cuotas + Por cancelar</p>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5">
+          <p class="text-xs text-zinc-400">Compras Pendientes</p>
+          <p id="kpi-compras" class="text-xl font-bold text-purple-400 mt-1">S/ 0,00</p>
+          <p class="text-[10px] text-zinc-500 mt-0.5">Planificado</p>
+        </div>
+      </div>
+
+      <!-- Desglose por cuenta -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Saldo por Cuenta</h2>
+        <div class="grid grid-cols-2 gap-2.5 text-sm">
+          <div class="bg-zinc-950 border border-zinc-800/80 rounded-xl p-2.5 flex justify-between items-center">
+            <span class="text-zinc-400 text-xs">Efectivo / Inmed.</span>
+            <span id="acc-inmediato" class="font-semibold text-zinc-100">S/ 0,00</span>
+          </div>
+          <div class="bg-zinc-950 border border-blue-900/40 rounded-xl p-2.5 flex justify-between items-center">
+            <span class="text-blue-400 text-xs font-medium">BCP</span>
+            <span id="acc-bcp" class="font-semibold text-zinc-100">S/ 0,00</span>
+          </div>
+          <div class="bg-zinc-950 border border-cyan-900/40 rounded-xl p-2.5 flex justify-between items-center">
+            <span class="text-cyan-400 text-xs font-medium">iO</span>
+            <span id="acc-io" class="font-semibold text-zinc-100">S/ 0,00</span>
+          </div>
+          <div class="bg-zinc-950 border border-fuchsia-900/40 rounded-xl p-2.5 flex justify-between items-center">
+            <span class="text-fuchsia-400 text-xs font-medium">Ripley</span>
+            <span id="acc-ripley" class="font-semibold text-zinc-100">S/ 0,00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Próximos pagos de trabajo -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Resumen de Pagos (Trabajo)</h2>
+          <button onclick="switchTab('trabajo')" class="text-xs text-emerald-400 font-medium">Ver turnos →</button>
+        </div>
+        <div id="resumen-pagos-tabla" class="space-y-2 text-xs">
+          <p class="text-zinc-500">Sin turnos registrados aún.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: TRABAJO ==================== -->
+    <section id="tab-trabajo" class="hidden space-y-4">
+      <!-- Formulario Turno -->
+      <form id="form-trabajo" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3.5">
+        <div class="flex justify-between items-center">
+          <h2 class="text-sm font-bold text-white">Registrar Turno</h2>
+          <span id="work-day-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">--</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Día Trabajado</label>
+            <input type="date" id="w-fecha" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">¿Cuándo pagan?</label>
+            <input type="date" id="w-fecha-pago" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Lugar rápido -->
+        <div>
+          <label class="block text-[11px] text-zinc-400 mb-1.5">Lugar</label>
+          <div class="grid grid-cols-4 gap-1.5 mb-2">
+            <button type="button" onclick="setLugar('PV SUCRE')" class="lugar-btn bg-zinc-950 border border-zinc-800 py-1.5 rounded-lg text-[11px] font-medium text-zinc-300">PV SUCRE</button>
+            <button type="button" onclick="setLugar('PV SAN MIGUEL')" class="lugar-btn bg-zinc-950 border border-zinc-800 py-1.5 rounded-lg text-[11px] font-medium text-zinc-300">SAN MIGUEL</button>
+            <button type="button" onclick="setLugar('MAKRO CALLAO')" class="lugar-btn bg-zinc-950 border border-zinc-800 py-1.5 rounded-lg text-[11px] font-medium text-zinc-300">MAKRO</button>
+            <button type="button" onclick="setLugar('WONG')" class="lugar-btn bg-zinc-950 border border-zinc-800 py-1.5 rounded-lg text-[11px] font-medium text-zinc-300">WONG</button>
+          </div>
+          <input type="text" id="w-lugar" placeholder="O escribe otro lugar..." required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Hora Inicio</label>
+            <input type="time" id="w-inicio" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Hora Fin</label>
+            <input type="time" id="w-fin" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Pago / Hora</label>
+            <input type="number" step="0.01" id="w-tarifa" value="6.50" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 items-center pt-1">
+          <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2">
+            <p class="text-[10px] text-zinc-400">Total Calculado (<span id="w-horas-calc">0,00</span> h)</p>
+            <p id="w-total-preview" class="text-base font-bold text-emerald-400">S/ 0,00</p>
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Estado</label>
+            <select id="w-estado" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="POR COBRAR">POR COBRAR</option>
+              <option value="COBRADO">COBRADO</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+          Guardar Turno
+        </button>
+      </form>
+
+      <!-- Tabla Agrupada por Fecha de Pago -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Agrupado por Fecha de Pago</h3>
+        <div id="work-grouped-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Historial de Turnos -->
+      <div class="space-y-2">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 px-1">Historial de Turnos (toca el estado para cambiar)</h3>
+        <div id="work-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: MOVIMIENTOS ==================== -->
+    <section id="tab-gastos" class="hidden space-y-4">
+      <form id="form-movimiento" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3.5">
+        <h2 class="text-sm font-bold text-white">Registrar Movimiento</h2>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Fecha</label>
+            <input type="date" id="m-fecha" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Monto (S/)</label>
+            <input type="number" step="0.01" id="m-monto" placeholder="0.00" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-zinc-400 mb-1">Descripción</label>
+          <input type="text" id="m-desc" placeholder="Ej: Almuerzo, Pago Wong, Cuota..." required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-zinc-400 mb-1">Tipo</label>
+          <select id="m-tipo" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <option value="INGRESO INMEDIATO">INGRESO INMEDIATO</option>
+            <option value="EGRESO INMEDIATO">EGRESO INMEDIATO</option>
+            <option value="DEUDA POR CANCELAR">DEUDA POR CANCELAR</option>
+            <option value="INGRESO IO">INGRESO IO</option>
+            <option value="SALIDA IO">SALIDA IO</option>
+            <option value="INGRESO BCP">INGRESO BCP</option>
+            <option value="SALIDA BCP">SALIDA BCP</option>
+            <option value="INGRESO RIPLEY">INGRESO RIPLEY</option>
+            <option value="SALIDA RIPLEY">SALIDA RIPLEY</option>
+            <option value="COMPRA PENDIENTE">COMPRA PENDIENTE</option>
+          </select>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-600 active:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+          Guardar Movimiento
+        </button>
+      </form>
+
+      <!-- Filtro rápido -->
+      <div class="flex gap-1.5 overflow-x-auto pb-1">
+        <button onclick="setMovFilter('TODOS')" class="mov-filter-btn bg-zinc-800 text-white px-3 py-1 rounded-full text-xs whitespace-nowrap">Todos</button>
+        <button onclick="setMovFilter('INGRESOS')" class="mov-filter-btn bg-zinc-900 text-zinc-400 border border-zinc-800 px-3 py-1 rounded-full text-xs whitespace-nowrap">Ingresos</button>
+        <button onclick="setMovFilter('EGRESOS')" class="mov-filter-btn bg-zinc-900 text-zinc-400 border border-zinc-800 px-3 py-1 rounded-full text-xs whitespace-nowrap">Salidas</button>
+        <button onclick="setMovFilter('PENDIENTES')" class="mov-filter-btn bg-zinc-900 text-zinc-400 border border-zinc-800 px-3 py-1 rounded-full text-xs whitespace-nowrap">Deudas / Pendientes</button>
+      </div>
+
+      <div id="mov-list" class="space-y-2"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 4: DEUDAS Y CUOTAS ==================== -->
+    <section id="tab-deudas" class="hidden space-y-4">
+      <form id="form-deuda" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3.5">
+        <h2 class="text-sm font-bold text-white">Nueva Deuda en Cuotas</h2>
+
+        <div>
+          <label class="block text-[11px] text-zinc-400 mb-1">Nombre de la deuda / Acreedor</label>
+          <input type="text" id="d-nombre" placeholder="Ej: Deuda Señora, Tarjeta, Préstamo..." required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Total (S/)</label>
+            <input type="number" step="0.01" id="d-total" placeholder="1200" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">N° Cuotas</label>
+            <input type="number" id="d-cuotas" value="1" min="1" max="60" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">1er Vencimiento</label>
+            <input type="date" id="d-vencimiento" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-rose-600 active:bg-rose-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+          Crear Plan de Deuda
+        </button>
+      </form>
+
+      <div id="deudas-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DETALLE DE DEUDA (CUOTAS) -->
+  <div id="modal-deuda" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-zinc-900 border border-zinc-800 w-full max-w-lg rounded-2xl p-4 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-start pb-3 border-b border-zinc-800">
+        <div>
+          <h3 id="md-titulo" class="text-base font-bold text-white">--</h3>
+          <p id="md-resumen" class="text-xs text-zinc-400 mt-0.5">--</p>
+        </div>
+        <button onclick="closeDeudaModal()" class="text-zinc-400 hover:text-white px-2 py-1 text-lg">✕</button>
+      </div>
+      <div id="md-cuotas-list" class="overflow-y-auto py-3 space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- BARRA INFERIOR DE NAVEGACIÓN -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-zinc-950/95 backdrop-blur border-t border-zinc-800">
+    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('resumen')" id="nav-resumen" class="nav-btn flex flex-col items-center justify-center text-emerald-400">
+        <span class="text-xs font-bold">Resumen</span>
+      </button>
+      <button onclick="switchTab('trabajo')" id="nav-trabajo" class="nav-btn flex flex-col items-center justify-center text-zinc-500">
+        <span class="text-xs font-bold">Trabajo</span>
+      </button>
+      <button onclick="switchTab('gastos')" id="nav-gastos" class="nav-btn flex flex-col items-center justify-center text-zinc-500">
+        <span class="text-xs font-bold">Movimientos</span>
+      </button>
+      <button onclick="switchTab('deudas')" id="nav-deudas" class="nav-btn flex flex-col items-center justify-center text-zinc-500">
+        <span class="text-xs font-bold">Deudas</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- FIREBASE SDK & LÓGICA -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCUskLSIW5LSxYhRVWkDKJl32aJRRGj820",
+      authDomain: "finanzas-sebastian-69654.firebaseapp.com",
+      projectId: "finanzas-sebastian-69654",
+      storageBucket: "finanzas-sebastian-69654.firebasestorage.app",
+      messagingSenderId: "540222953311",
+      appId: "1:540222953311:web:0099b1767c2745f70cc8ea"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let turnos = [];
+    let movimientos = [];
+    let deudas = [];
+    let movFilter = 'TODOS';
+    let activeDeudaId = null;
+
+    // Formato moneda sin separador de millares y coma decimal
+    const fmtSoles = (num) => {
+      const val = Number(num || 0).toFixed(2).replace('.', ',');
+      return `S/ ${val}`;
+    };
+
+    const fmtDate = (iso) => {
+      if (!iso) return '--';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    };
+
+    const diasSemana = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
+    const getDiaSemana = (iso) => {
+      if (!iso) return '--';
+      const [y, m, d] = iso.split('-').map(Number);
+      const date = new Date(y, m - 1, d);
+      return diasSemana[date.getDay()];
+    };
+
+    // Inicializar fechas por defecto hoy
+    const todayISO = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    document.getElementById('header-date').textContent = fmtDate(todayISO);
+    document.getElementById('w-fecha').value = todayISO;
+    document.getElementById('w-fecha-pago').value = todayISO;
+    document.getElementById('m-fecha').value = todayISO;
+    document.getElementById('d-vencimiento').value = todayISO;
+    document.getElementById('work-day-badge').textContent = getDiaSemana(todayISO);
+
+    document.getElementById('w-fecha').addEventListener('change', (e) => {
+      document.getElementById('work-day-badge').textContent = getDiaSemana(e.target.value);
+    });
+
+    // Cálculo en vivo del turno
+    const calcTurno = () => {
+      const ini = document.getElementById('w-inicio').value;
+      const fin = document.getElementById('w-fin').value;
+      const tarifa = parseFloat(document.getElementById('w-tarifa').value) || 0;
+      if (!ini || !fin) return { horas: 0, total: 0 };
+      const [h1, m1] = ini.split(':').map(Number);
+      const [h2, m2] = fin.split(':').map(Nu

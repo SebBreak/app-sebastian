@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Control Personal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, sans-serif;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    /* TEMA 1: OSCURO ESMERALDA (Sebastián) */
+    :root {
+      --bg-main: #09090b;
+      --bg-card: #18181b;
+      --bg-input: #09090b;
+      --bg-header: rgba(9, 9, 11, 0.95);
+      --border-main: #27272a;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #059669;
+      --accent-text: #34d399;
+      --accent-soft: rgba(6, 78, 59, 0.45);
+      --accent-border: #065f46;
+      --nav-inactive-bg: #18181b;
+      --nav-inactive-text: #a1a1aa;
+      --btn-primary: #059669;
+      --btn-blue: #2563eb;
+      --btn-rose: #e11d48;
+      --btn-sky: #0284c7;
+      color-scheme: dark;
+    }
+
+    /* TEMA 2: PASTEL ROSA Y ROJO (Dionila) */
+    body.theme-pastel {
+      --bg-main: #fff1f2;
+      --bg-card: #ffffff;
+      --bg-input: #fff5f6;
+      --bg-header: rgba(255, 241, 242, 0.95);
+      --border-main: #fecdd3;
+      --text-main: #4c0519;
+      --text-muted: #9f1239;
+      --text-dim: #be123c;
+      --accent: #f43f5e;
+      --accent-text: #e11d48;
+      --accent-soft: #ffe4e6;
+      --accent-border: #fda4af;
+      --nav-inactive-bg: #ffe4e6;
+      --nav-inactive-text: #9f1239;
+      --btn-primary: #f43f5e;
+      --btn-blue: #fb7185;
+      --btn-rose: #e11d48;
+      --btn-sky: #f43f5e;
+      color-scheme: light;
+    }
+
+    .c-card { background-color: var(--bg-card); border-color: var(--border-main); }
+    .c-input { background-color: var(--bg-input); border-color: var(--border-main); color: var(--text-main); }
+    .c-header { background-color: var(--bg-header); border-color: var(--border-main); }
+    .c-muted { color: var(--text-muted); }
+    .c-dim { color: var(--text-dim); }
+    .c-accent-bg { background-color: var(--accent); color: #ffffff; }
+    .c-accent-text { color: var(--accent-text); }
+    .c-nav-inactive { background-color: var(--nav-inactive-bg); color: var(--nav-inactive-text); }
+    .c-btn-primary { background-color: var(--btn-primary); color: #ffffff; }
+    .c-btn-blue { background-color: var(--btn-blue); color: #ffffff; }
+    .c-btn-rose { background-color: var(--btn-rose); color: #ffffff; }
+    .c-btn-sky { background-color: var(--btn-sky); color: #ffffff; }
+
+    /* Ajustes pastel para badges y botones rápidos */
+    body.theme-pastel .pastel-soft-box {
+      background-color: #ffe4e6 !important;
+      border-color: #fda4af !important;
+      color: #9f1239 !important;
+    }
+    body.theme-pastel .pastel-soft-box p {
+      color: #be123c !important;
+    }
+  </style>
+</head>
+<body class="pb-12 select-none">
+
+  <!-- ==================== PANTALLA DE LOGIN / REGISTRO ==================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-5">
+    <div class="c-card border w-full max-w-sm rounded-3xl p-6 space-y-5 shadow-xl">
+      <div class="text-center space-y-1">
+        <h1 class="text-xl font-bold tracking-tight">Control Personal</h1>
+        <p id="auth-subtitle" class="text-xs c-muted">Inicia sesión con tu usuario y clave</p>
+      </div>
+
+      <!-- Switch Login / Registro -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl border c-input">
+        <button type="button" id="btn-mode-login" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold c-accent-bg">Iniciar Sesión</button>
+        <button type="button" id="btn-mode-reg" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold c-muted">Crear Cuenta</button>
+      </div>
+
+      <form id="form-auth" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] c-muted mb-1">Usuario</label>
+          <input type="text" id="auth-user" placeholder="Ej: sebastian o dionila" required autocomplete="username" class="w-full c-input border rounded-xl px-3 py-2.5 text-sm focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] c-muted mb-1">Contraseña (mín. 6 caracteres)</label>
+          <input type="password" id="auth-pass" placeholder="••••••" required minlength="6" autocomplete="current-password" class="w-full c-input border rounded-xl px-3 py-2.5 text-sm focus:outline-none" />
+        </div>
+
+        <!-- Selector de tema solo en Registro -->
+        <div id="reg-theme-box" class="hidden space-y-1.5 pt-1">
+          <label class="block text-[11px] c-muted">Elige tu estilo visual</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="pick-dark" onclick="previewTheme('dark')" class="p-2.5 rounded-xl border-2 border-emerald-500 bg-zinc-950 text-white text-xs font-bold">
+              Oscuro Esmeralda
+            </button>
+            <button type="button" id="pick-pastel" onclick="previewTheme('pastel')" class="p-2.5 rounded-xl border-2 border-transparent bg-rose-100 text-rose-800 text-xs font-bold">
+              Pastel Rosa/Rojo
+            </button>
+          </div>
+        </div>
+
+        <p id="auth-error" class="hidden text-xs text-rose-500 font-medium text-center"></p>
+
+        <button type="submit" id="auth-submit-btn" class="w-full c-btn-primary font-bold py-3 rounded-xl text-sm transition active:scale-95">
+          Entrar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APLICACIÓN PRINCIPAL ==================== -->
+  <div id="app-shell" class="hidden">
+
+    <!-- Header + Menú Superior Fijo -->
+    <header class="sticky top-0 z-30 c-header backdrop-blur border-b">
+      <div class="max-w-lg mx-auto px-4 pt-3 pb-2 flex items-center justify-between">
+        <div>
+          <h1 id="app-title" class="text-base font-bold tracking-tight">Control</h1>
+          <p id="sync-status" class="text-[11px] text-amber-500">Conectando...</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="header-date" class="text-[11px] c-muted c-card px-2 py-1 rounded-full border">--/--/----</span>
+          <button type="button" onclick="toggleUserTheme()" title="Cambiar tema" class="c-card border px-2 py-1 rounded-full text-xs">🎨</button>
+          <button type="button" onclick="logoutUser()" title="Cerrar sesión" class="c-card border px-2.5 py-1 rounded-full text-[11px] font-bold text-rose-500">Salir</button>
+        </div>
+      </div>
+
+      <!-- Pestañas visibles arriba -->
+      <nav class="max-w-lg mx-auto grid grid-cols-5 gap-1 px-2 pb-2">
+        <button type="button" onclick="switchTab('resumen')" id="nav-resumen" class="py-2 rounded-xl text-[11px] font-bold c-accent-bg">Resumen</button>
+        <button type="button" onclick="switchTab('trabajo')" id="nav-trabajo" class="py-2 rounded-xl text-[11px] font-bold c-nav-inactive">Trabajo</button>
+        <button type="button" onclick="switchTab('gastos')" id="nav-gastos" class="py-2 rounded-xl text-[11px] font-bold c-nav-inactive">Movim.</button>
+        <button type="button" onclick="switchTab('deudas')" id="nav-deudas" class="py-2 rounded-xl text-[11px] font-bold c-nav-inactive">Deudas</button>
+        <button type="button" onclick="switchTab('uni')" id="nav-uni" class="py-2 rounded-xl text-[11px] font-bold c-nav-inactive">UARM</button>
+      </nav>
+    </header>
+
+    <main class="max-w-lg mx-auto p-4 space-y-5">
+
+      <!-- ==================== PESTAÑA 1: RESUMEN ==================== -->
+      <section id="tab-resumen" class="space-y-4">
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="switchTab('trabajo')" class="pastel-soft-box bg-emerald-950/60 border border-emerald-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
+            <p class="text-xs font-bold text-emerald-400">+ Turno</p>
+          </button>
+          <button type="button" onclick="switchTab('gastos')" class="pastel-soft-box bg-blue-950/60 border border-blue-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
+            <p class="text-xs font-bold text-blue-400">+ Gasto</p>
+          </button>
+          <button type="button" onclick="switchTab('deudas')" class="pastel-soft-box bg-rose-950/60 border border-rose-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
+            <p class="text-xs font-bold text-rose-400">+ Deuda</p>
+          </button>
+          <button type="button" onclick="switchTab('uni')" class="pastel-soft-box bg-sky-950/60 border border-sky-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
+            <p class="text-xs font-bold text-sky-400">+ UARM</p>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="c-card border rounded-2xl p-3.5">
+            <p class="text-xs c-muted">Disponible Total</p>
+            <p id="kpi-disponible" class="text-xl font-bold c-accent-text mt-1">S/ 0,00</p>
+            <p class="text-[10px] c-dim mt-0.5">Efectivo + Cuentas</p>
+          </div>
+          <div class="c-card border rounded-2xl p-3.5">
+            <p class="text-xs c-muted">Trabajo Por Cobrar</p>
+            <p id="kpi-por-cobrar" class="text-xl font-bold text-amber-500 mt-1">S/ 0,00</p>
+            <p id="kpi-cobrado-sub" class="text-[10px] c-dim mt-0.5">Cobrado: S/ 0,00</p>
+          </div>
+          <div class="c-card border rounded-2xl p-3.5">
+            <p class="text-xs c-muted">Deudas Restantes</p>
+            <p id="kpi-deudas" class="text-xl font-bold text-rose-500 mt-1">S/ 0,00</p>
+            <p class="text-[10px] c-dim mt-0.5">Cuotas + Por cancelar</p>
+          </div>
+          <div class="c-card border rounded-2xl p-3.5">
+            <p class="text-xs c-muted">Ponderado Ciclo</p>
+            <p id="kpi-ponderado" class="text-xl font-bold text-sky-500 mt-1">--</p>
+            <p id="kpi-acumulado-sub" class="text-[10px] c-dim mt-0.5">Acumulado: --</p>
+          </div>
+        </div>
+
+        <div class="c-card border rounded-2xl p-4 space-y-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider c-muted">Saldo por Cuenta</h2>
+          <div class="grid grid-cols-2 gap-2.5 text-sm">
+            <div class="c-input border rounded-xl p-2.5 flex justify-between items-center">
+              <span class="c-muted text-xs">Efectivo</span>
+              <span id="acc-inmediato" class="font-semibold">S/ 0,00</span>
+            </div>
+            <div class="c-input border rounded-xl p-2.5 flex justify-between items-center">
+              <span class="text-blue-500 text-xs font-medium">BCP</span>
+              <span id="acc-bcp" class="font-semibold">S/ 0,00</span>
+            </div>
+            <div class="c-input border rounded-xl p-2.5 flex justify-between items-center">
+              <span class="text-cyan-500 text-xs font-medium">iO</span>
+              <span id="acc-io" class="font-semibold">S/ 0,00</span>
+            </div>
+            <div class="c-input border rounded-xl p-2.5 flex justify-between items-center">
+              <span class="text-fuchsia-500 text-xs font-medium">Ripley</span>
+              <span id="acc-ripley" class="font-semibold">S/ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="c-card border rounded-2xl p-4 space-y-3">
+          <div class="flex justify-between items-center">
+            <h2 class="text-xs font-semibold uppercase tracking-wider c-muted">Resumen de Pagos (Trabajo)</h2>
+            <button type="button" onclick="switchTab('trabajo')" class="text-xs c-accent-text font-medium">Ver turnos →</button>
+          </div>
+          <div id="resumen-pagos-tabla" class="space-y-2 text-xs">
+            <p class="c-dim">Sin turnos registrados aún.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 2: TRABAJO ==================== -->
+      <section id="tab-trabajo" class="hidden space-y-4">
+        <form id="form-trabajo" class="c-card border rounded-2xl p-4 space-y-3.5">
+          <div class="flex justify-between items-center">
+            <h2 class="text-sm font-bold">Registrar Turno</h2>
+            <span id="work-day-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded c-input border">--</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] c-muted mb-1">Día Trabajado</label>
+              <input type="date" id="w-fecha" required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] c-muted mb-1">¿Cuándo pagan?</label>
+              <input type="date" id="w-fecha-pago" required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] c-muted mb-1.5">Lugar</label>
+            <div class="grid grid-cols-4 gap-1.5 mb-2">
+              <button type="button" onclick="setLugar('PV SUCRE')" class="c-input border py-1.5 rounded-lg text-[11px] font-medium">PV SUCRE</button>
+              <button type="button" onclick="setLugar('PV SAN MIGUEL')" class="c-input border py-1.5 rounded-lg text-[11px] font-medium">SAN MIGUEL</button>
+              <button type="button" onclick="setLugar('MAKRO CALLAO')" class="c-input border py-1.5 rounded-lg text-[11px] font-medium">MAKRO</button>
+              <button type="button" onclick="setLugar('WONG')" class="c-input border py-1.5 rounded-lg text-[11px] font-medium">WONG</button>
+            </div>
+            <input type="text" id="w-lugar" placeholder="O escribe otro lugar..." required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] c-muted mb-1">Hora Inicio</label>
+              <input type="time" id="w-inicio" required class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] c-muted mb-1">Hora Fin</label>
+              <input type="time" id="w-fin" required class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] c-muted mb-1">Pago / Hora</label>
+              <input type="number" step="0.01" id="w-tarifa" value="6.50" required class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 items-center pt-1">
+            <div class="c-input border rounded-xl px-3 py-2">
+              <p class="text-[10px] c-muted">Total Calculado (<span id="w-horas-calc">0,00</span> h)</p>
+              <p id="w-total-preview" class="text-base font-bold c-accent-text">S/ 0,00</p>
+            </div>
+            <div>
+              <label class="block text-[11px] c-muted mb-1">Estado</label>
+              <select id="w-estado" class="w-full c-input border rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+                <option value="POR COBRAR">POR COBRAR</option>
+                <option value="COBRADO">COBRADO</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full c-btn-primary font-semibold py-2.5 rounded-xl text-sm transition">
+            Guardar Turno
+          </button>
+        </form>
+
+        <div class="c-card border rounded-2xl p-4 space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider c-muted">Agrupado por Fecha de Pago</h3>
+          <div id="work-grouped-list" class="space-y-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider c-muted px-1">Historial de Turnos</h3>
+          <div id="work-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 3: MOVIMIENTOS ==================== -->
+      <section id="tab-gastos" class="hidden space-y-4">
+        <form id="form-movimiento" class="c-card border rounded-2xl p-4 space-y-3.5">
+          <h2 class="text-sm font-bold">Registrar Movimiento</h2>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] c-muted mb-1">Fecha</label>
+              <input type="date" id="m-fecha" required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] c-muted mb-1">Monto (S/)</label>
+              <input type="number" step="0.01" id="m-monto" placeholder="0.00" required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] c-muted mb-1">Descripción</label>
+            <input type="text" id="m-desc" placeholder="Ej: Almuerzo, Pago, Cuota..." required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] c-muted mb-1">Tipo</label>
+            <select id="m-tipo" required class="w-full c-input border rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+              <option value="INGRESO INMEDIATO">INGRESO INMEDIATO</option>
+              <option value="EGRESO INMEDIATO">EGRESO INMEDIATO</option>
+              <option value="DEUDA POR CANCELAR">DEUDA POR CANCELAR</option>
+              <option value="INGRESO IO">INGRESO IO</option>
+              <option value="SALIDA IO">SALIDA IO</option>
+              <option value="INGRESO BCP">INGRESO BCP</option>
+              <option value="SALIDA BCP">SALIDA BCP</option>
+              <option value="INGRESO RIPLEY">INGRESO RIPLEY</option>
+              <option value="SALIDA RIPLEY">SALIDA RIPLEY</option>
+              <option value="COMPRA PENDIENTE">COMPRA PENDIENTE</option>
+            </select>
+          </div>
+
+          <button type="submit" class="w-full c-btn-blue font-semibold py-2.5 rounded-xl text-sm transition">
+            Guardar Movimiento
+          </button>
+        </form>
+
+        <div class="flex gap-1.5 overflow-x-auto pb-1">
+          <button type="button" onclick="setMovFilter('TODOS')" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap font-medium">Todos</button>
+          <button type="button" onclick="setMovFilter('INGRESOS')" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Ingresos</button>
+          <button type="button" onclick="setMovFilter('EGRESOS')" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Salidas</button>
+          <button type="button" onclick="setMovFilter('PENDIENTES')" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Deudas / Pendientes</button>
+        </div>
+
+        <div id="mov-list" class="space-y-2"></div>
+      </section>
+
+      <!-- ==================== PESTAÑA 4: DEUDAS Y CUOTAS ==================== -->
+      <section id="tab-deudas" class="hidden space-y-4">
+        <form id="form-deuda" class="c-card border rounded-2xl p-4 space-y-3.5">
+          <h2 class="text-sm font-bold">Nueva Deuda en Cuotas</h2>
+
+          <div>
+            <label class="block text-[11px] c-muted mb-1">Nombre de la deuda / Acreedor</label>
+            <input type="text" id="d-nombre" placeholder="Ej: Tarjeta, Préstamo..." required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] c-muted mb-1">Total (S/)</label>
+              <input type="number" step="0.01" id="d-total" placeholder="1200" required class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] c-muted mb-1">N° Cuotas</label>
+              <input type="number" id="d-cuotas" value="1" min="1" max="60" required class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] c-muted mb-1">1er Vencimiento</label>
+              <input type="date" id="d-vencimiento" required class="w-full c-input border rounded-xl px-2 py-2 text-sm focus:outline-none" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full c-btn-rose font-semibold py-2.5 rounded-xl text-sm transition">
+            Crear Plan de Deuda
+          </button>
+        </form>
+
+        <div id="deudas-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== PESTAÑA 5: UNIVERSIDAD ==================== -->
+      <section id="tab-uni" class="hidden space-y-4">
+        <div class="grid grid-cols-2 gap-2 c-card p-1 rounded-xl border">
+          <button type="button" onclick="switchUniSub('asistencia')" id="uni-btn-asistencia" class="py-1.5 rounded-lg text-xs font-bold c-accent-bg">Asistencias</button>
+          <button type="button" onclick="switchUniSub('notas')" id="uni-btn-notas" class="py-1.5 rounded-lg text-xs font-bold c-muted">Notas y Ponderado</button>
+        </div>
+
+        <div id="uni-view-asistencia" class="space-y-4">
+          <form id="form-curso" class="c-card border rounded-2xl p-4 space-y-3">
+            <div class="flex justify-between items-center">
+              <h2 class="text-sm font-bold">Agregar Curso</h2>
+              <button type="button" onclick="precargarCursosUARM()" class="text-[11px] c-input border px-2.5 py-1 rounded-lg font-medium c-accent-text">
+                + Cargar cursos 2026-2
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-[11px] c-muted mb-1">Nombre del Curso</label>
+                <input type="text" id="c-nombre" placeholder="Ej: Cálculo III" required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] c-muted mb-1">Créditos</label>
+                <input type="number" step="0.5" id="c-creditos" value="4" required class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] c-muted mb-1">Total Clases</label>
+                <input type="number" id="c-total" value="16" min="1" required class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] c-muted mb-1">Asistidas</label>
+                <input type="number" id="c-asist" value="0" min="0" required class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] c-muted mb-1">Faltas</label>
+                <input type="number" id="c-faltas" value="0" min="0" required class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+              </div>
+            </div>
+            <button type="submit" class="w-full c-btn-sky font-semibold py-2 rounded-xl text-sm">
+              Guardar Curso
+            </button>
+          </form>
+
+          <div id="cursos-asistencia-list" class="space-y-2.5"></div>
+        </div>
+
+        <div id="uni-view-notas" class="hidden space-y-4">
+          <div class="c-card border rounded-2xl p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="c-input border rounded-xl p-3">
+                <p class="text-[11px] c-muted">Promedio Ciclo Actual</p>
+                <p id="uni-prom-ciclo" class="text-xl font-bold text-sky-500 mt-0.5">--</p>
+                <p id="uni-cred-ciclo" class="text-[10px] c-dim">0 créditos</p>
+              </div>
+              <div class="c-input border rounded-xl p-3">
+                <p class="text-[11px] c-muted">Promedio Carrera</p>
+                <p id="uni-prom-carrera" class="text-xl font-bold c-accent-text mt-0.5">--</p>
+                <p id="uni-cred-carrera" class="text-[10px] c-dim">Acumulado total</p>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-zinc-500/20">
+              <p class="text-[11px] c-muted mb-2">Historial previo (para acumulado de carrera):</p>
+              <div class="grid grid-cols-3 gap-2">
+                <input type="number" step="0.01" id="prev-prom" placeholder="Prom. previo" class="c-input border rounded-lg px-2.5 py-1.5 text-xs" />
+                <input type="number" step="1" id="prev-cred" placeholder="Créd. aprob." class="c-input border rounded-lg px-2.5 py-1.5 text-xs" />
+                <button type="button" onclick="saveHistorialPrevio()" class="c-accent-bg rounded-lg text-xs font-semibold">Guardar</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="cursos-notas-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL DETALLE DE DEUDA -->
+  <div id="modal-deuda" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="c-card border w-full max-w-lg rounded-2xl p-4 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-start pb-3 border-b border-zinc-500/20">
+        <div>
+          <h3 id="md-titulo" class="text-base font-bold">--</h3>
+          <p id="md-resumen" class="text-xs c-muted mt-0.5">--</p>
+        </div>
+        <button type="button" onclick="closeDeudaModal()" class="c-muted px-2 py-1 text-lg">✕</button>
+      </div>
+      <div id="md-cuotas-list" class="overflow-y-auto py-3 space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL EVALUACIONES DE CURSO -->
+  <div id="modal-notas" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="c-card border w-full max-w-lg rounded-2xl p-4 max-h-[85vh] flex flex-col space-y-3">
+      <div class="flex justify-between items-start pb-2 border-b border-zinc-500/20">
+        <div>
+          <h3 id="mn-titulo" class="text-base font-bold">--</h3>
+          <p id="mn-resumen" class="text-xs c-muted mt-0.5">--</p>
+        </div>
+        <button type="button" onclick="closeNotasModal()" class="c-muted px-2 py-1 text-lg">✕</button>
+      </div>
+
+      <form id="form-add-nota" class="grid grid-cols-12 gap-2">
+        <input type="text" id="n-nombre" placeholder="Ej: PC1, Parcial..." required class="col-span-5 c-input border rounded-lg px-2.5 py-1.5 text-xs" />
+        <input type="number" step="0.1" id="n-peso" placeholder="Peso %" required class="col-span-3 c-input border rounded-lg px-2.5 py-1.5 text-xs" />
+        <input type="number" step="0.01" id="n-valor" placeholder="Nota" required class="col-span-2 c-input border rounded-lg px-2.5 py-1.5 text-xs" />
+        <button type="submit" class="col-span-2 c-accent-bg rounded-lg text-xs font-bold">+</button>
+      </form>
+
+      <div id="mn-notas-list" class="overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPT UI INDEPENDIENTE -->
+  <script>
+    var authMode = 'login';
+    var selectedRegTheme = 'dark';
+    var currentTheme = 'dark';
+
+    function applyTheme(theme) {
+      currentTheme = theme === 'pastel' ? 'pastel' : 'dark';
+      document.body.classList.toggle('theme-pastel', currentTheme === 'pastel');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', currentTheme === 'pastel' ? '#fff1f2' : '#09090b');
+    }
+
+    function previewTheme(theme) {
+      selectedRegTheme = theme;
+      applyTheme(theme);
+      document.getElementById('pick-dark').classList.toggle('border-emerald-500', theme === 'dark');
+      document.getElementById('pick-dark').classList.toggle('border-transparent', theme !== 'dark');
+      document.getElementById('pick-pastel').classList.toggle('border-rose-500', theme === 'pastel');
+      document.getElementById('pick-pastel').classList.toggle('border-transparent', theme !== 'pastel');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      var isReg = mode === 'register';
+      document.getElementById('reg-theme-box').classList.toggle('hidden', !isReg);
+      document.getElementById('auth-subtitle').textContent = isReg ? 'Crea tu usuario privado' : 'Inicia sesión con tu usuario y clave';
+      document.getElementById('auth-submit-btn').textContent = isReg ? 'Registrarme y Entrar' : 'Entrar';
+      document.getElementById('btn-mode-login').className = !isReg ? 'py-2 rounded-lg text-xs font-bold c-accent-bg' : 'py-2 rounded-lg text-xs font-bold c-muted';
+      document.getElementById('btn-mode-reg').className = isReg ? 'py-2 rounded-lg text-xs font-bold c-accent-bg' : 'py-2 rounded-lg text-xs font-bold c-muted';
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '--';
+      var p = iso.split('-');
+      return p[2] + '/' + p[1] + '/' + p[0];
+    }
+    var diasSemana = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
+    function getDiaSemana(iso) {
+      if (!iso) return '--';
+      var p = iso.split('-').map(Number);
+      return diasSemana[new Date(p[0], p[1] - 1, p[2]).getDay()];
+    }
+
+    var todayISO = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    document.getElementById('header-date').textContent = fmtDate(todayISO);
+    document.getElementById('w-fecha').value = todayISO;
+    document.getElementById('w-fecha-pago').value = todayISO;
+    document.getElementById('m-fecha').value = todayISO;
+    document.getElementById('d-vencimiento').value = todayISO;
+    document.getElementById('work-day-badge').textContent = getDiaSemana(todayISO);
+
+    document.getElementById('w-fecha').addEventListener('change', function(e) {
+      document.getElementById('work-day-badge').textContent = getDiaSemana(e.target.value);
+    });
+
+    function calcTurno() {
+      var ini = document.getElementById('w-inicio').value;
+      var fin = document.getElementById('w-fin').value;
+      var tarifa = parseFloat(document.getElementById('w-tarifa').value) || 0;
+      if (!ini || !fin) return { horas: 0, total: 0 };
+      var p1 = ini.split(':').map(Number);
+      var p2 = fin.split(':').map(Number);
+      var mins = (p2[0] * 60 + p2[1]) - (p1[0] * 60 + p1[1]);
+      if (mins < 0) mins += 24 * 60;
+      var horas = mins / 60;
+      var total = horas * tarifa;
+      document.getElementById('w-horas-calc').textContent = horas.toFixed(2).replace('.', ',');
+      document.getElementById('w-total-preview').textContent = 'S/ ' + total.toFixed(2).replace('.', ',');
+      return { horas: horas, total: total };
+    }
+    ['w-inicio', 'w-fin', 'w-tarifa'].forEach(function(id) {
+      document.getElementById(id).addEventListener('input', calcTurno);
+    });
+
+    function setLugar(val) { document.getElementById('w-lugar').value = val; }
+
+    function switchTab(tab) {
+      ['resumen', 'trabajo', 'gastos', 'deudas', 'uni'].forEach(function(t) {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).className = (t === tab)
+          ? 'py-2 rounded-xl text-[11px] font-bold c-accent-bg'
+          : 'py-2 rounded-xl text-[11px] font-bold c-nav-inactive';
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function switchUniSub(sub) {
+      document.getElementById('uni-view-asistencia').classList.toggle('hidden', sub !== 'asistencia');
+      document.getElementById('uni-view-notas').classList.toggle('hidden', sub !== 'notas');
+      document.getElementById('uni-btn-asistencia').className = sub === 'asistencia' ? 'py-1.5 rounded-lg text-xs font-bold c-accent-bg' : 'py-1.5 rounded-lg text-xs font-bold c-muted';
+      document.getElementById('uni-btn-notas').className = sub === 'notas' ? 'py-1.5 rounded-lg text-xs font-bold c-accent-bg' : 'py-1.5 rounded-lg text-xs font-bold c-muted';
+    }
+  </script>
+
+  <!-- FIREBASE AUTH + FIRESTORE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, setDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCUskLSIW5LSxYhRVWkDKJl32aJRRGj820",
+      authDomain: "finanzas-sebastian-69654.firebaseapp.com",
+      projectId: "finanzas-sebastian-69654",
+      storageBucket: "finanzas-sebastian-69654.firebasestorage.app",
+      messagingSenderId: "540222953311",
+      appId: "1:540222953311:web:0099b1767c2745f70cc8ea"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUid = null;
+    let unsubs = [];
+    let turnos = [], movimientos = [], deudas = [], cursos = [];
+    let historialPrevio = { prom: 0, cred: 0 };
+    let movFilter = 'TODOS';
+    let activeDeudaId = null;
+    let activeCursoId = null;
+
+    const fmtSoles = (num) => `S/ ${Number(num || 0).toFixed(2).replace('.', ',')}`;
+    const fmtNum = (num) => Number(num || 0).toFixed(2).replace('.', ',');
+    const userCol = (name) => collection(db, 'users', currentUid, name);
+    const userDoc = (colName, id) => doc(db, 'users', currentUid, colName, id);
+
+    // ==================== AUTENTICACIÓN ====================
+    document.getElementById('form-auth').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+      const rawUser = document.getElementById('auth-user').value.trim().toLowerCase().replace(/\s+/g, '');
+      const pass = document.getElementById('auth-pass').value;
+      const email = rawUser.includes('@') ? rawUser : `${rawUser}@control.app`;
+
+      try {
+        if (authMode === 'register') {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await setDoc(doc(db, 'users', cred.user.uid, 'config', 'profile'), {
+            username: rawUser,
+            theme: selectedRegTheme,
+            createdAt: Date.now()
+          });
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (err) {
+        let msg = 'Error: ' + err.code;
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') msg = 'Usuario o contraseña incorrectos.';
+        if (err.code === 'auth/email-already-in-use') msg = 'Ese usuario ya existe. Inicia sesión.';
+        if (err.code === 'auth/operation-not-allowed') msg = 'Falta activar Correo/Contraseña en Firebase Authentication.';
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    window.logoutUser = async () => {
+      if (confirm('¿Cerrar sesión?')) {
+        await signOut(auth);
+      }
+    };
+
+    window.toggleUserTheme = async () => {
+      if (!currentUid) return;
+      const next = currentTheme === 'dark' ? 'pastel' : 'dark';
+      applyTheme(next);
+      await setDoc(doc(db, 'users', currentUid, 'config', 'profile'), { theme: next }, { merge: true });
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      unsubs.forEach(fn => fn());
+      unsubs = [];
+
+      if (!user) {
+        currentUid = null;
+        turnos = []; movimientos = []; deudas = []; cursos = [];
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+        applyTheme('dark');
+        return;
+      }
+
+      currentUid = user.uid;
+      const shortName = (user.email || 'Usuario').split('@')[0];
+      document.getElementById('app-title').textContent = 'Control ' + shortName.charAt(0).toUpperCase() + shortName.slice(1);
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      switchTab('resumen');
+
+      const markConnected = () => {
+        document.getElementById('sync-status').textContent = 'Sincronizado en vivo';
+        document.getElementById('sync-status').className = 'text-[11px] c-accent-text';
+      };
+      const markError = (err) => {
+        document.getElementById('sync-status').textContent = 'Error Firebase: ' + (err.code || err.message);
+        document.getElementById('sync-status').className = 'text-[11px] text-rose-500';
+      };
+
+      unsubs.push(onSnapshot(doc(db, 'users', currentUid, 'config', 'profile'), (snap) => {
+        if (snap.exists() && snap.data().theme) applyTheme(snap.data().theme);
+      }));
+
+      unsubs.push(onSnapshot(query(userCol('turnos'), orderBy('fecha', 'desc')), (snap) => {
+        turnos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        markConnected();
+        renderAll();
+      }, markError));
+
+      unsubs.push(onSnapshot(query(userCol('movimientos'), orderBy('fecha', 'desc')), (snap) => {
+        movimientos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        markConnected();
+        renderAll();
+      }, markError));
+
+      unsubs.push(onSnapshot(query(userCol('deudas'), orderBy('createdAt', 'desc')), (snap) => {
+        deudas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }));
+
+      unsubs.push(onSnapshot(query(userCol('cursos'), orderBy('createdAt', 'asc')), (snap) => {
+        cursos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }));
+
+      unsubs.push(onSnapshot(doc(db, 'users', currentUid, 'config', 'historialUni'), (snap) => {
+        if (snap.exists()) {
+          historialPrevio = snap.data();
+          document.getElementById('prev-prom').value = historialPrevio.prom || '';
+          document.getElementById('prev-cred').value = historialPrevio.cred || '';
+          renderAll();
+        }
+      }));
+    });
+
+    // ==================== GUARDAR DATOS ====================
+    window.setMovFilter = (f) => { movFilter = f; renderMovimientos(); };
+
+    document.getElementById('form-trabajo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUid) return;
+      const { horas, total } = calcTurno();
+      const fecha = document.getElementById('w-fecha').value;
+      await addDoc(userCol('turnos'), {
+        fecha,
+        dia: getDiaSemana(fecha),
+        lugar: document.getElementById('w-lugar').value.trim().toUpperCase(),
+        inicio: document.getElementById('w-inicio').value,
+        fin: document.getElementById('w-fin').value,
+        tarifa: parseFloat(document.getElementById('w-tarifa').value) || 0,
+        horas: Number(horas.toFixed(4)),
+        total: Number(total.toFixed(2)),
+        fechaPago: document.getElementById('w-fecha-pago').value,
+        estado: document.getElementById('w-estado').value,
+        createdAt: Date.now()
+      });
+      e.target.reset();
+      document.getElementById('w-fecha').value = todayISO;
+      document.getElementById('w-fecha-pago').value = todayISO;
+      document.getElementById('w-tarifa').value = '6.50';
+      calcTurno();
+    });
+
+    document.getElementById('form-movimiento').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUid) return;
+      await addDoc(userCol('movimientos'), {
+        fecha: document.getElementById('m-fecha').value,
+        descripcion: document.getElementById('m-desc').value.trim(),
+        monto: parseFloat(document.getElementById('m-monto').value) || 0,
+        tipo: document.getElementById('m-tipo').value,
+        pagado: false,
+        createdAt: Date.now()
+      });
+      e.target.reset();
+      document.getElementById('m-fecha').value = todayISO;
+    });
+
+    document.getElementById('form-deuda').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUid) return;
+      const nombre = document.getElementById('d-nombre').value.trim();
+      const total = parseFloat(document.getElementById('d-total').value) || 0;
+      const nCuotas = parseInt(document.getElementById('d-cuotas').value) || 1;
+      const startISO = document.getElementById('d-vencimiento').value;
+      const montoCuota = Number((total / nCuotas).toFixed(2));
+      const [y, m, d] = startISO.split('-').map(Number);
+      const cuotasArr = [];
+      for (let i = 0; i < nCuotas; i++) {
+        const dt = new Date(y, (m - 1) + i, d);
+        const iso = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        cuotasArr.push({
+          numero: i + 1,
+          fecha: iso,
+          monto: i === nCuotas - 1 ? Number((total - montoCuota * (nCuotas - 1)).toFixed(2)) : montoCuota,
+          pagada: false
+        });
+      }
+      await addDoc(userCol('deudas'), { nombre, total, cuotas: cuotasArr, createdAt: Date.now() });
+      e.target.reset();
+      document.getElementById('d-cuotas').value = '1';
+      document.getElementById('d-vencimiento').value = todayISO;
+    });
+
+    document.getElementById('form-curso').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUid) return;
+      await addDoc(userCol('cursos'), {
+        nombre: document.getElementById('c-nombre').value.trim(),
+        creditos: parseFloat(document.getElementById('c-creditos').value) || 0,
+        totalClases: parseInt(document.getElementById('c-total').value) || 16,
+        asistidas: parseInt(document.getElementById('c-asist').value) || 0,
+        faltas: parseInt(document.getElementById('c-faltas').value) || 0,
+        evaluaciones: [],
+        createdAt: Date.now()
+      });
+      e.target.reset();
+      document.getElementById('c-creditos').value = '4';
+      document.getElementById('c-total').value = '16';
+      document.getElementById('c-asist').value = '0';
+      document.getElementById('c-faltas').value = '0';
+    });
+
+    window.precargarCursosUARM = async () => {
+      if (!currentUid || !confirm('¿Cargar los 6 cursos del ciclo 2026-2?')) return;
+      const lista = [
+        { nombre: 'Cálculo para Ingeniería III', creditos: 5, totalClases: 30, asistidas: 0, faltas: 0 },
+        { nombre: 'Mecánica de Materiales', creditos: 4, totalClases: 30, asistidas: 0, faltas: 0 },
+        { nombre: 'Ing. de Materiales y Manufactura', creditos: 4, totalClases: 16, asistidas: 0, faltas: 0 },
+        { nombre: 'Contabilidad Financiera', creditos: 4, totalClases: 29, asistidas: 0, faltas: 0 },
+        { nombre: 'Metodología del Trabajo Intelectual', creditos: 3, totalClases: 16, asistidas: 0, faltas: 0 },
+        { nombre: 'Tutoría VII', creditos: 1, totalClases: 8, asistidas: 0, faltas: 0 }
+      ];
+      for (const c of lista) await addDoc(userCol('cursos'), { ...c, evaluaciones: [], createdAt: Date.now() });
+    };
+
+    window.saveHistorialPrevio = async () => {
+      if (!currentUid) return;
+      const prom = parseFloat(document.getElementById('prev-prom').value) || 0;
+      const cred = parseFloat(document.getElementById('prev-cred').value) || 0;
+      await setDoc(doc(db, 'users', currentUid, 'config', 'historialUni'), { prom, cred });
+      alert('Historial previo guardado');
+    };
+
+    // ==================== ACCIONES ====================
+    window.toggleTurnoEstado = async (id, est) => { await updateDoc(userDoc('turnos', id), { estado: est === 'COBRADO' ? 'POR COBRAR' : 'COBRADO' }); };
+    window.deleteDocItem = async (col, id) => { if (confirm('¿Eliminar este registro?')) await deleteDoc(userDoc(col, id)); };
+    window.toggleMovPagado = async (id, val) => { await updateDoc(userDoc('movimientos', id), { pagado: !val }); };
+
+    window.updateAsistencia = async (id, campo, delta) => {
+      const c = cursos.find(x => x.id === id);
+      if (!c) return;
+      await updateDoc(userDoc('cursos', id), { [campo]: Math.max(0, (c[campo] || 0) + delta) });
+    };
+
+    window.openDeudaModal = (id) => { activeDeudaId = id; renderDeudaModal(); document.getElementById('modal-deuda').classList.remove('hidden'); };
+    window.closeDeudaModal = () => { activeDeudaId = null; document.getElementById('modal-deuda').classList.add('hidden'); };
+
+    window.toggleCuota = async (deudaId, idx) => {
+      const d = deudas.find(x => x.id === deudaId);
+      if (!d) return;
+      const nuevas = d.cuotas.map((c, i) => i === idx ? { ...c, pagada: !c.pagada } : c);
+      await updateDoc(userDoc('deudas', deudaId), { cuotas: nuevas });
+    };
+
+    window.openNotasModal = (id) => { activeCursoId = id; renderNotasModal(); document.getElementById('modal-notas').classList.remove('hidden'); };
+    window.closeNotasModal = () => { activeCursoId = null; document.getElementById('modal-notas').classList.add('hidden'); };
+
+    document.getElementById('form-add-nota').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const c = cursos.find(x => x.id === activeCursoId);
+      if (!c) return;
+      const nuevas = [...(c.evaluaciones || []), {
+        nombre: document.getElementById('n-nombre').value.trim(),
+        peso: parseFloat(document.getElementById('n-peso').value) || 0,
+        nota: parseFloat(document.getElementById('n-valor').value) || 0
+      }];
+      await updateDoc(userDoc('cursos', activeCursoId), { evaluaciones: nuevas });
+      e.target.reset();
+    });
+
+    window.deleteEvaluacion = async (idx) => {
+      const c = cursos.find(x => x.id === activeCursoId);
+      if (!c) return;
+      await updateDoc(userDoc('cursos', activeCursoId), { evaluaciones: (c.evaluaciones || []).filter((_, i) => i !== idx) });
+    };
+
+    // ==================== RENDERIZADO ====================
+    function calcCursoNota(c) {
+      const evs = c.evaluaciones || [];
+      if (!evs.length) return { notaActual: 0, pesoTotal: 0 };
+      let suma = 0, pesoTotal = 0;
+      evs.forEach(ev => { suma += (Number(ev.nota) * Number(ev.peso)) / 100; pesoTotal += Number(ev.peso); });
+      return { notaActual: suma, pesoTotal };
+    }
+
+    function renderAll() {
+      let porCobrar = 0, cobrado = 0;
+      const gruposPago = {};
+      turnos.forEach(t => {
+        if (t.estado === 'COBRADO') cobrado += t.total; else porCobrar += t.total;
+        if (!gruposPago[t.fechaPago]) gruposPago[t.fechaPago] = { porCobrar: 0, cobrado: 0 };
+        if (t.estado === 'COBRADO') gruposPago[t.fechaPago].cobrado += t.total; else gruposPago[t.fechaPago].porCobrar += t.total;
+      });
+
+      let accInm = 0, accBcp = 0, accIo = 0, accRipley = 0, deudasMov = 0;
+      movimientos.forEach(m => {
+        const val = Number(m.monto || 0);
+        if (m.tipo === 'INGRESO INMEDIATO') accInm += val;
+        if (m.tipo === 'EGRESO INMEDIATO') accInm -= val;
+        if (m.tipo === 'INGRESO BCP') accBcp += val;
+        if (m.tipo === 'SALIDA BCP') accBcp -= val;
+        if (m.tipo === 'INGRESO IO') accIo += val;
+        if (m.tipo === 'SALIDA IO') accIo -= val;
+        if (m.tipo === 'INGRESO RIPLEY') accRipley += val;
+        if (m.tipo === 'SALIDA RIPLEY') accRipley -= val;
+        if (m.tipo === 'DEUDA POR CANCELAR' && !m.pagado) deudasMov += val;
+      });
+
+      let deudasCuotasRestante = 0;
+      deudas.forEach(d => (d.cuotas || []).forEach(c => { if (!c.pagada) deudasCuotasRestante += Number(c.monto || 0); }));
+
+      document.getElementById('kpi-disponible').textContent = fmtSoles(accInm + accBcp + accIo + accRipley);
+      document.getElementById('kpi-por-cobrar').textContent = fmtSoles(porCobrar);
+      document.getElementById('kpi-cobrado-sub').textContent = `Cobrado: ${fmtSoles(cobrado)}`;
+      document.getElementById('kpi-deudas').textContent = fmtSoles(deudasCuotasRestante + deudasMov);
+      document.getElementById('acc-inmediato').textContent = fmtSoles(accInm);
+      document.getElementById('acc-bcp').textContent = fmtSoles(accBcp);
+      document.getElementById('acc-io').textContent = fmtSoles(accIo);
+      document.getElementById('acc-ripley').textContent = fmtSoles(accRipley);
+
+      let sumPuntos = 0, sumCred = 0;
+      cursos.forEach(c => {
+        const { notaActual, pesoTotal } = calcCursoNota(c);
+        if (pesoTotal > 0 && c.creditos > 0) { sumPuntos += notaActual * c.creditos; sumCred += c.creditos; }
+      });
+      const promCiclo = sumCred > 0 ? (sumPuntos / sumCred) : 0;
+      const totalCredCarrera = (historialPrevio.cred || 0) + sumCred;
+      const promCarrera = totalCredCarrera > 0 ? (((historialPrevio.prom || 0) * (historialPrevio.cred || 0) + sumPuntos) / totalCredCarrera) : 0;
+
+      document.getElementById('kpi-ponderado').textContent = sumCred > 0 ? fmtNum(promCiclo) : '--';
+      document.getElementById('kpi-acumulado-sub').textContent = totalCredCarrera > 0 ? `Acumulado: ${fmtNum(promCarrera)}` : 'Acumulado: --';
+      document.getElementById('uni-prom-ciclo').textContent = sumCred > 0 ? fmtNum(promCiclo) : '--';
+      document.getElementById('uni-cred-ciclo').textContent = `${sumCred} créditos evaluados`;
+      document.getElementById('uni-prom-carrera').textContent = totalCredCarrera > 0 ? fmtNum(promCarrera) : '--';
+      document.getElementById('uni-cred-carrera').textContent = `${totalCredCarrera} créditos totales`;
+
+      const htmlGrupos = Object.keys(gruposPago).sort().map(fp => {
+        const g = gruposPago[fp];
+        return `
+          <div class="c-input border rounded-xl p-2.5 flex items-center justify-between text-xs">
+            <div><p class="font-semibold">Pago: ${fmtDate(fp)}</p><p class="text-[11px] c-muted">Total: ${fmtSoles(g.porCobrar + g.cobrado)}</p></div>
+            <div class="text-right space-y-0.5">
+              ${g.porCobrar > 0 ? `<p class="text-amber-500 font-semibold">Por cobrar: ${fmtSoles(g.porCobrar)}</p>` : ''}
+              ${g.cobrado > 0 ? `<p class="c-accent-text">Cobrado: ${fmtSoles(g.cobrado)}</p>` : ''}
+            </div>
+          </div>`;
+      }).join('') || '<p class="text-xs c-dim">Sin registros todavía.</p>';
+
+      document.getElementById('resumen-pagos-tabla').innerHTML = htmlGrupos;
+      document.getElementById('work-grouped-list').innerHTML = htmlGrupos;
+
+      document.getElementById('work-list').innerHTML = turnos.map(t => {
+        const isCob = t.estado === 'COBRADO';
+        return `
+          <div class="c-card border rounded-xl p-3 flex items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold">${fmtDate(t.fecha)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded c-input border">${t.dia}</span>
+                <span class="text-xs font-semibold c-accent-text">${t.lugar}</span>
+              </div>
+              <p class="text-[11px] c-muted">${t.inicio} - ${t.fin} · ${fmtSoles(t.tarifa)}/h · Pago: ${fmtDate(t.fechaPago)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="text-right">
+                <p class="text-sm font-bold">${fmtSoles(t.total)}</p>
+                <button type="button" onclick="toggleTurnoEstado('${t.id}', '${t.estado}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${isCob ? 'text-emerald-500 border-emerald-500/40' : 'text-amber-500 border-amber-500/40'}">${t.estado}</button>
+              </div>
+              <button type="button" onclick="deleteDocItem('turnos', '${t.id}')" class="c-dim text-xs px-1">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      renderMovimientos();
+      renderDeudas();
+      renderUni();
+      if (activeDeudaId) renderDeudaModal();
+      if (activeCursoId) renderNotasModal();
+    }
+
+    function renderMovimientos() {
+      const filtrados = movimientos.filter(m => {
+        if (movFilter === 'INGRESOS') return m.tipo.startsWith('INGRESO');
+        if (movFilter === 'EGRESOS') return m.tipo.startsWith('EGRESO') || m.tipo.startsWith('SALIDA');
+        if (movFilter === 'PENDIENTES') return m.tipo === 'DEUDA POR CANCELAR' || m.tipo === 'COMPRA PENDIENTE';
+        return true;
+      });
+      document.getElementById('mov-list').innerHTML = filtrados.map(m => {
+        const isPend = m.tipo === 'DEUDA POR CANCELAR' || m.tipo === 'COMPRA PENDIENTE';
+        const isIn = m.tipo.startsWith('INGRESO');
+        return `
+          <div class="c-card border rounded-xl p-3 flex items-center justify-between gap-2 ${m.pagado ? 'opacity-50' : ''}">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border c-input">${m.tipo}</span>
+                <span class="text-[11px] c-dim">${fmtDate(m.fecha)}</span>
+              </div>
+              <p class="text-xs font-medium ${m.pagado ? 'line-through' : ''}">${m.descripcion}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="text-right">
+                <p class="text-sm font-bold ${isIn ? 'c-accent-text' : ''}">${isIn ? '+' : '-'} ${fmtSoles(m.monto)}</p>
+                ${isPend ? `<button type="button" onclick="toggleMovPagado('${m.id}', ${m.pagado})" class="text-[10px] c-accent-text underline">${m.pagado ? 'Pendiente' : 'Listo'}</button>` : ''}
+              </div>
+              <button type="button" onclick="deleteDocItem('movimientos', '${m.id}')" class="c-dim text-xs px-1">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderDeudas() {
+      document.getElementById('deudas-list').innerHTML = deudas.map(d => {
+        const cuotas = d.cuotas || [];
+        const pagadas = cuotas.filter(c => c.pagada).length;
+        const restante = cuotas.filter(c => !c.pagada).reduce((a, c) => a + Number(c.monto || 0), 0);
+        const pct = cuotas.length ? Math.round((pagadas / cuotas.length) * 100) : 0;
+        const prox = cuotas.find(c => !c.pagada);
+        return `
+          <div onclick="openDeudaModal('${d.id}')" class="c-card border rounded-2xl p-4 space-y-2.5 cursor-pointer">
+            <div class="flex justify-between items-start">
+              <div><h3 class="text-sm font-bold">${d.nombre}</h3><p class="text-[11px] c-muted">${pagadas}/${cuotas.length} cuotas (${pct}%)</p></div>
+              <div class="text-right"><p class="text-sm font-bold text-rose-500">Resta: ${fmtSoles(restante)}</p><p class="text-[10px] c-dim">Total: ${fmtSoles(d.total)}</p></div>
+            </div>
+            <div class="w-full c-input h-2 rounded-full overflow-hidden"><div class="c-accent-bg h-full" style="width:${pct}%"></div></div>
+            <div class="flex justify-between items-center text-[11px]">
+              <span class="c-muted">${prox ? `Próxima: ${fmtDate(prox.fecha)} (${fmtSoles(prox.monto)})` : '¡Completada!'}</span>
+              <span class="c-accent-text font-medium">Ver cuotas →</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderDeudaModal() {
+      const d = deudas.find(x => x.id === activeDeudaId);
+      if (!d) return;
+      const cuotas = d.cuotas || [];
+      const pagadas = cuotas.filter(c => c.pagada).length;
+      const restante = cuotas.filter(c => !c.pagada).reduce((a, c) => a + Number(c.monto || 0), 0);
+      document.getElementById('md-titulo').textContent = d.nombre;
+      document.getElementById('md-resumen').textContent = `${pagadas}/${cuotas.length} pagadas · Restante: ${fmtSoles(restante)}`;
+      const hoy = new Date(todayISO + 'T00:00:00');
+      document.getElementById('md-cuotas-list').innerHTML = cuotas.map((c, idx) => {
+        const diff = Math.round((new Date(c.fecha + 'T00:00:00') - hoy) / 86400000);
+        let st = c.pagada ? 'Pagada' : (diff < 0 ? `Vencida hace ${Math.abs(diff)} d` : (diff === 0 ? 'Vence hoy' : `Faltan ${diff} d`));
+        return `
+          <div onclick="toggleCuota('${d.id}', ${idx})" class="p-3 rounded-xl border flex items-center justify-between cursor-pointer c-input ${c.pagada ? 'opacity-60' : ''}">
+            <div><p class="text-xs font-bold ${c.pagada ? 'line-through c-accent-text' : ''}">Cuota #${c.numero} · ${fmtDate(c.fecha)}</p><p class="text-[11px] ${!c.pagada && diff < 0 ? 'text-rose-500' : 'c-muted'}">${st}</p></div>
+            <div class="flex items-center gap-3"><span class="text-sm font-bold">${fmtSoles(c.monto)}</span><input type="checkbox" ${c.pagada ? 'checked' : ''} class="w-4 h-4 pointer-events-none" /></div>
+          </div>`;
+      }).join('') + `<button type="button" onclick="deleteDocItem('deudas', '${d.id}'); closeDeudaModal();" class="w-full mt-3 py-2 text-xs text-rose-500 border border-rose-500/40 rounded-xl">Eliminar deuda completa</button>`;
+    }
+
+    function renderUni() {
+      document.getElementById('cursos-asistencia-list').innerHTML = cursos.map(c => {
+        const maxF = Math.floor(c.totalClases * 0.30);
+        const quedan = maxF - (c.faltas || 0);
+        const pct = c.totalClases > 0 ? ((c.asistidas / c.totalClases) * 100) : 0;
+        let bar = 'bg-emerald-500';
+        if (quedan === 0) bar = 'bg-amber-500';
+        if (quedan < 0) bar = 'bg-rose-500';
+        return `
+          <div class="c-card border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex justify-between items-start">
+              <div><h3 class="text-sm font-bold">${c.nombre}</h3><p class="text-[11px] c-muted">Asist: ${c.asistidas}/${c.totalClases} (${fmtNum(pct)}%) · Faltas: ${c.faltas} (Máx ${maxF})</p></div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${quedan < 0 ? 'text-rose-500 border-rose-500/40' : 'c-accent-text border-current/30'}">${quedan >= 0 ? `Quedan: ${quedan}` : `Excedido (${quedan})`}</span>
+                <button type="button" onclick="deleteDocItem('cursos', '${c.id}')" class="c-dim text-xs px-1">✕</button>
+              </div>
+            </div>
+            <div class="w-full c-input h-1.5 rounded-full overflow-hidden"><div class="${bar} h-full" style="width:${Math.min(100, pct)}%"></div></div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="flex items-center justify-between c-input border rounded-xl px-2.5 py-1.5">
+                <span class="text-[11px] c-accent-text font-medium">Asist.</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="updateAsistencia('${c.id}', 'asistidas', -1)" class="w-6 h-6 rounded c-card border text-xs font-bold">-</button>
+                  <span class="text-xs font-bold">${c.asistidas}</span>
+                  <button type="button" onclick="updateAsistencia('${c.id}', 'asistidas', 1)" class="w-6 h-6 rounded c-accent-bg text-xs font-bold">+</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between c-input border rounded-xl px-2.5 py-1.5">
+                <span class="text-[11px] text-rose-500 font-medium">Falta</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="updateAsistencia('${c.id}', 'faltas', -1)" class="w-6 h-6 rounded c-card border text-xs font-bold">-</button>
+                  <span class="text-xs font-bold">${c.faltas}</span>
+                  <button type="button" onclick="updateAsistencia('${c.id}', 'faltas', 1)" class="w-6 h-6 rounded bg-rose-500 text-white text-xs font-bold">+</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('cursos-notas-list').innerHTML = cursos.map(c => {
+        const { notaActual, pesoTotal } = calcCursoNota(c);
+        return `
+          <div onclick="openNotasModal('${c.id}')" class="c-card border rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+            <div><h3 class="text-sm font-bold">${c.nombre}</h3><p class="text-[11px] c-muted">${c.creditos} créditos · Evaluado: ${pesoTotal}%</p></div>
+            <div class="text-right">
+              <p class="text-base font-bold ${pesoTotal === 0 ? 'c-dim' : (notaActual >= 10.5 ? 'c-accent-text' : 'text-rose-500')}">${pesoTotal === 0 ? '--' : fmtNum(notaActual)}</p>
+              <span class="text-[10px] text-sky-500">Ver notas →</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderNotasModal() {
+      const c = cursos.find(x => x.id === activeCursoId);
+      if (!c) return;
+      const { notaActual, pesoTotal } = calcCursoNota(c);
+      document.getElementById('mn-titulo').textContent = c.nombre;
+      document.getElementById('mn-resumen').textContent = `Acumulado: ${fmtNum(notaActual)} (${pesoTotal}% del curso)`;
+      document.getElementById('mn-notas-list').innerHTML = (c.evaluaciones || []).map((ev, idx) => `
+        <div class="c-input border rounded-xl p-2.5 flex items-center justify-between text-xs">
+          <div><p class="font-bold">${ev.nombre}</p><p class="text-[11px] c-muted">Peso: ${ev.peso}%</p></div>
+          <div class="flex items-center gap-3">
+            <span class="text-sm font-bold ${ev.nota >= 10.5 ? 'c-accent-text' : 'text-rose-500'}">${fmtNum(ev.nota)}</span>
+            <button type="button" onclick="deleteEvaluacion(${idx})" class="c-dim">✕</button>
+          </div>
+        </div>`).join('') || '<p class="text-xs c-dim text-center py-4">Agrega tus evaluaciones arriba (Ej: PC1, 20%, 15).</p>';
+    }
+  </script>
+</body>
+</html>

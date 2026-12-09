@@ -4,8 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
   <title>Control Personal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     body {
@@ -74,7 +85,6 @@
     .c-btn-rose { background-color: var(--btn-rose); color: #ffffff; }
     .c-btn-sky { background-color: var(--btn-sky); color: #ffffff; }
 
-    /* Ajustes pastel para badges y botones rápidos */
     body.theme-pastel .pastel-soft-box {
       background-color: #ffe4e6 !important;
       border-color: #fda4af !important;
@@ -95,7 +105,6 @@
         <p id="auth-subtitle" class="text-xs c-muted">Inicia sesión con tu usuario y clave</p>
       </div>
 
-      <!-- Switch Login / Registro -->
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl border c-input">
         <button type="button" id="btn-mode-login" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold c-accent-bg">Iniciar Sesión</button>
         <button type="button" id="btn-mode-reg" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold c-muted">Crear Cuenta</button>
@@ -112,7 +121,6 @@
           <input type="password" id="auth-pass" placeholder="••••••" required minlength="6" autocomplete="current-password" class="w-full c-input border rounded-xl px-3 py-2.5 text-sm focus:outline-none" />
         </div>
 
-        <!-- Selector de tema solo en Registro -->
         <div id="reg-theme-box" class="hidden space-y-1.5 pt-1">
           <label class="block text-[11px] c-muted">Elige tu estilo visual</label>
           <div class="grid grid-cols-2 gap-2">
@@ -137,7 +145,6 @@
   <!-- ==================== APLICACIÓN PRINCIPAL ==================== -->
   <div id="app-shell" class="hidden">
 
-    <!-- Header + Menú Superior Fijo -->
     <header class="sticky top-0 z-30 c-header backdrop-blur border-b">
       <div class="max-w-lg mx-auto px-4 pt-3 pb-2 flex items-center justify-between">
         <div>
@@ -151,7 +158,6 @@
         </div>
       </div>
 
-      <!-- Pestañas visibles arriba -->
       <nav class="max-w-lg mx-auto grid grid-cols-5 gap-1 px-2 pb-2">
         <button type="button" onclick="switchTab('resumen')" id="nav-resumen" class="py-2 rounded-xl text-[11px] font-bold c-accent-bg">Resumen</button>
         <button type="button" onclick="switchTab('trabajo')" id="nav-trabajo" class="py-2 rounded-xl text-[11px] font-bold c-nav-inactive">Trabajo</button>
@@ -639,7 +645,6 @@
     const userCol = (name) => collection(db, 'users', currentUid, name);
     const userDoc = (colName, id) => doc(db, 'users', currentUid, colName, id);
 
-    // ==================== AUTENTICACIÓN ====================
     document.getElementById('form-auth').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errEl = document.getElementById('auth-error');
@@ -747,7 +752,6 @@
       }));
     });
 
-    // ==================== GUARDAR DATOS ====================
     window.setMovFilter = (f) => { movFilter = f; renderMovimientos(); };
 
     document.getElementById('form-trabajo').addEventListener('submit', async (e) => {
@@ -856,7 +860,6 @@
       alert('Historial previo guardado');
     };
 
-    // ==================== ACCIONES ====================
     window.toggleTurnoEstado = async (id, est) => { await updateDoc(userDoc('turnos', id), { estado: est === 'COBRADO' ? 'POR COBRAR' : 'COBRADO' }); };
     window.deleteDocItem = async (col, id) => { if (confirm('¿Eliminar este registro?')) await deleteDoc(userDoc(col, id)); };
     window.toggleMovPagado = async (id, val) => { await updateDoc(userDoc('movimientos', id), { pagado: !val }); };
@@ -899,7 +902,6 @@
       await updateDoc(userDoc('cursos', activeCursoId), { evaluaciones: (c.evaluaciones || []).filter((_, i) => i !== idx) });
     };
 
-    // ==================== RENDERIZADO ====================
     function calcCursoNota(c) {
       const evs = c.evaluaciones || [];
       if (!evs.length) return { notaActual: 0, pesoTotal: 0 };

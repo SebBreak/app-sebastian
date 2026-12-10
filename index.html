@@ -544,126 +544,175 @@
         </div>
       </section>
 
-      <!-- ==================== PESTAÑA 4: FINANZAS UNIFICADA (Todo junto como Excel) ==================== -->
-      <section id="tab-finanzas" class="hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- ==================== PESTAÑA 4: FINANZAS UNIFICADA (Resumen compacto + Lista + Botón Modal) ==================== -->
+      <section id="tab-finanzas" class="hidden space-y-3.5 max-w-4xl mx-auto">
 
-          <!-- FORMULARIO UNIFICADO -->
-          <form id="form-movimiento" class="lg:col-span-5 c-card border rounded-2xl p-4 space-y-3.5">
-            <h2 class="text-sm font-bold">Registrar en Finanzas</h2>
-
-            <div>
-              <label class="block text-[11px] c-muted mb-1">Tipo de Registro</label>
-              <select id="m-tipo" onchange="onMovTipoChange()" required class="w-full c-input border rounded-xl px-3 py-2.5 text-sm focus:outline-none font-medium">
-                <option value="INGRESO INMEDIATO">INGRESO INMEDIATO</option>
-                <option value="EGRESO INMEDIATO">EGRESO INMEDIATO</option>
-                <option value="DEUDA POR CANCELAR">DEUDA POR CANCELAR</option>
-                <option value="INGRESO IO">INGRESO IO</option>
-                <option value="SALIDA IO">SALIDA IO</option>
-                <option value="INGRESO BCP">INGRESO BCP</option>
-                <option value="SALIDA BCP">SALIDA BCP</option>
-                <option value="INGRESO RIPLEY">INGRESO RIPLEY</option>
-                <option value="SALIDA RIPLEY">SALIDA RIPLEY</option>
-                <option value="COMPRA PENDIENTE">COMPRA PENDIENTE</option>
-              </select>
+        <!-- Resumen compacto estilo Excel -->
+        <div class="c-card border rounded-2xl p-3 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="c-input border rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-[11px] c-muted font-medium">Debo Total</span>
+              <span id="fin-sum-debo" class="text-sm font-bold text-amber-400">S/ 0,00</span>
             </div>
-
-            <!-- Selector Directo vs En Cuotas (solo visible cuando Tipo = DEUDA POR CANCELAR) -->
-            <div id="deuda-mode-switch-box" class="hidden space-y-1.5 pt-0.5">
-              <label class="block text-[11px] text-amber-400 font-semibold">Modalidad de Deuda</label>
-              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl border c-input">
-                <button type="button" id="dm-directo" onclick="setDeudaModalidad('directo')" class="py-1.5 rounded-lg text-xs font-bold c-accent-bg">Directo (1 pago)</button>
-                <button type="button" id="dm-cuotas" onclick="setDeudaModalidad('cuotas')" class="py-1.5 rounded-lg text-xs font-bold c-muted">En Cuotas</button>
-              </div>
+            <div class="c-input border rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-[11px] c-muted font-medium">Disponible</span>
+              <span id="fin-sum-disp" class="text-sm font-bold c-accent-text">S/ 0,00</span>
             </div>
-
-            <!-- Campos estándar (Directo) -->
-            <div id="mov-direct-fields" class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] c-muted mb-1">Fecha</label>
-                <input type="date" id="m-fecha" class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] c-muted mb-1">Monto (S/)</label>
-                <input type="number" step="0.01" id="m-monto" placeholder="0.00" class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-[11px] c-muted mb-1">Descripción / Acreedor</label>
-              <input type="text" id="m-desc" placeholder="Ej: Almuerzo, Pago, MiPréstamo..." required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
-            </div>
-
-            <!-- Campos expandibles cuando se elige DEUDA POR CANCELAR -> En Cuotas -->
-            <div id="mov-cuotas-fields" class="hidden space-y-3 pt-2 border-t border-zinc-500/20">
-              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl border c-input">
-                <button type="button" id="d-mode-cuota" onclick="setDeudaCalcMode('cuota')" class="py-1.5 rounded-lg text-[11px] font-bold c-accent-bg">Valor por Cuota</button>
-                <button type="button" id="d-mode-total" onclick="setDeudaCalcMode('total')" class="py-1.5 rounded-lg text-[11px] font-bold c-muted">Monto Total</button>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label id="d-monto-label" class="block text-[11px] c-muted mb-1">Valor cada cuota (S/)</label>
-                  <input type="number" step="0.01" id="d-monto" placeholder="190" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
-                </div>
-                <div>
-                  <label class="block text-[11px] c-muted mb-1">N° Cuotas</label>
-                  <input type="number" id="d-cuotas" value="6" min="1" max="60" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-[11px] c-muted mb-1">Periodo</label>
-                  <select id="d-periodo" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none">
-                    <option value="mensual">Mensual</option>
-                    <option value="quincenal">Quincenal (15 d)</option>
-                    <option value="semanal">Semanal (7 d)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] c-muted mb-1">1er Vencimiento</label>
-                  <input type="date" id="d-vencimiento" class="w-full c-input border rounded-xl px-2 py-2 text-sm focus:outline-none" />
-                </div>
-              </div>
-
-              <button type="button" onclick="generarCuotasProvisionales()" class="w-full c-input border font-bold py-2 rounded-xl text-xs c-accent-text hover:opacity-85">
-                Generar desglose provisional ↓
-              </button>
-
-              <div id="d-preview-box" class="hidden space-y-2.5 pt-2 border-t border-zinc-500/20">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-bold">Cuotas provisionales (editables)</span>
-                  <span id="d-preview-total" class="font-bold text-amber-400">Total: S/ 0,00</span>
-                </div>
-                <div id="d-preview-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
-                <button type="button" onclick="addCuotaProvisional()" class="w-full c-input border py-1.5 rounded-xl text-xs font-semibold">+ Añadir otra cuota</button>
-              </div>
-            </div>
-
-            <button type="submit" id="fin-submit-btn" class="w-full c-btn-blue font-semibold py-2.5 rounded-xl text-sm transition">
-              Guardar Registro
-            </button>
-          </form>
-
-          <!-- LISTA ÚNICA DE MOVIMIENTOS Y DEUDAS -->
-          <div class="lg:col-span-7 space-y-3">
-            <div class="flex gap-1.5 overflow-x-auto pb-1">
-              <button type="button" onclick="setMovFilter('TODOS')" id="mf-TODOS" class="c-accent-bg px-3 py-1 rounded-full text-xs whitespace-nowrap font-bold">Todos</button>
-              <button type="button" onclick="setMovFilter('INGRESOS')" id="mf-INGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Ingresos</button>
-              <button type="button" onclick="setMovFilter('EGRESOS')" id="mf-EGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Salidas</button>
-              <button type="button" onclick="setMovFilter('PENDIENTES')" id="mf-PENDIENTES" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Deudas / Pendientes</button>
-            </div>
-            <div id="mov-list" class="space-y-2"></div>
           </div>
-
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="c-input border rounded-lg py-1.5 px-1">
+              <p class="text-[9px] c-muted uppercase">Cash</p>
+              <p id="fin-acc-inm" class="text-[11px] font-bold mt-0.5">S/ 0</p>
+            </div>
+            <div class="c-input border rounded-lg py-1.5 px-1">
+              <p class="text-[9px] text-blue-400 uppercase font-semibold">BCP</p>
+              <p id="fin-acc-bcp" class="text-[11px] font-bold mt-0.5">S/ 0</p>
+            </div>
+            <div class="c-input border rounded-lg py-1.5 px-1">
+              <p class="text-[9px] text-cyan-400 uppercase font-semibold">iO</p>
+              <p id="fin-acc-io" class="text-[11px] font-bold mt-0.5">S/ 0</p>
+            </div>
+            <div class="c-input border rounded-lg py-1.5 px-1">
+              <p class="text-[9px] text-fuchsia-400 uppercase font-semibold">Ripley</p>
+              <p id="fin-acc-rip" class="text-[11px] font-bold mt-0.5">S/ 0</p>
+            </div>
+          </div>
         </div>
+
+        <!-- Botón central para abrir el formulario de registro -->
+        <button type="button" onclick="openAddMovModal()" class="w-full c-btn-primary font-bold py-2.5 rounded-xl text-xs shadow-md active:scale-[0.99] transition">
+          + Agregar Movimiento / Deuda
+        </button>
+
+        <!-- Filtros rápidos -->
+        <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+          <button type="button" onclick="setMovFilter('TODOS')" id="mf-TODOS" class="c-accent-bg px-3 py-1 rounded-full text-xs whitespace-nowrap font-bold">Todos</button>
+          <button type="button" onclick="setMovFilter('PENDIENTES')" id="mf-PENDIENTES" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Por vencer</button>
+          <button type="button" onclick="setMovFilter('INGRESOS')" id="mf-INGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Ingresos</button>
+          <button type="button" onclick="setMovFilter('EGRESOS')" id="mf-EGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Salidas</button>
+        </div>
+
+        <!-- Lista única (próximos a vencer arriba) -->
+        <div id="mov-list" class="space-y-2"></div>
+
+        <!-- Leyenda de colores al final de la lista -->
+        <div class="c-card border rounded-xl p-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[10px] c-muted">
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-deuda inline-block"></i> Deuda pendiente</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-deuda-pagada inline-block"></i> Deuda pagada</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-ingreso inline-block"></i> Ingreso</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-salida inline-block"></i> Salida</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-neutral inline-block"></i> Tarjetas / Otros</span>
+        </div>
+
       </section>
 
     </main>
   </div>
 
   <!-- ==================== MODALES ==================== -->
+
+  <!-- MODAL AGREGAR MOVIMIENTO / DEUDA -->
+  <div id="modal-add-mov" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <form id="form-movimiento" class="c-card border w-full max-w-md rounded-2xl p-4 max-h-[90vh] overflow-y-auto space-y-3.5">
+      <div class="flex justify-between items-center pb-1 border-b border-zinc-500/20">
+        <h2 class="text-sm font-bold">Registrar en Finanzas</h2>
+        <button type="button" onclick="closeModal('modal-add-mov')" class="c-muted text-lg px-1">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-[11px] c-muted mb-1">Tipo de Registro</label>
+        <select id="m-tipo" onchange="onMovTipoChange()" required class="w-full c-input border rounded-xl px-3 py-2.5 text-sm focus:outline-none font-medium">
+          <option value="INGRESO INMEDIATO">INGRESO INMEDIATO</option>
+          <option value="EGRESO INMEDIATO">EGRESO INMEDIATO</option>
+          <option value="DEUDA POR CANCELAR">DEUDA POR CANCELAR</option>
+          <option value="INGRESO IO">INGRESO IO</option>
+          <option value="SALIDA IO">SALIDA IO</option>
+          <option value="INGRESO BCP">INGRESO BCP</option>
+          <option value="SALIDA BCP">SALIDA BCP</option>
+          <option value="INGRESO RIPLEY">INGRESO RIPLEY</option>
+          <option value="SALIDA RIPLEY">SALIDA RIPLEY</option>
+          <option value="COMPRA PENDIENTE">COMPRA PENDIENTE</option>
+        </select>
+      </div>
+
+      <!-- Selector Directo vs En Cuotas (solo visible cuando Tipo = DEUDA POR CANCELAR) -->
+      <div id="deuda-mode-switch-box" class="hidden space-y-1.5 pt-0.5">
+        <label class="block text-[11px] text-amber-400 font-semibold">Modalidad de Deuda</label>
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl border c-input">
+          <button type="button" id="dm-directo" onclick="setDeudaModalidad('directo')" class="py-1.5 rounded-lg text-xs font-bold c-accent-bg">Directo (1 pago)</button>
+          <button type="button" id="dm-cuotas" onclick="setDeudaModalidad('cuotas')" class="py-1.5 rounded-lg text-xs font-bold c-muted">En Cuotas</button>
+        </div>
+      </div>
+
+      <!-- Campos estándar (Directo) -->
+      <div id="mov-direct-fields" class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] c-muted mb-1">Fecha</label>
+          <input type="date" id="m-fecha" class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] c-muted mb-1">Monto (S/)</label>
+          <input type="number" step="0.01" id="m-monto" placeholder="0.00" class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] c-muted mb-1">Descripción / Acreedor</label>
+        <input type="text" id="m-desc" placeholder="Ej: Almuerzo, Pago, MiPréstamo..." required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+      </div>
+
+      <!-- Campos expandibles cuando se elige DEUDA POR CANCELAR -> En Cuotas -->
+      <div id="mov-cuotas-fields" class="hidden space-y-3 pt-2 border-t border-zinc-500/20">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl border c-input">
+          <button type="button" id="d-mode-cuota" onclick="setDeudaCalcMode('cuota')" class="py-1.5 rounded-lg text-[11px] font-bold c-accent-bg">Valor por Cuota</button>
+          <button type="button" id="d-mode-total" onclick="setDeudaCalcMode('total')" class="py-1.5 rounded-lg text-[11px] font-bold c-muted">Monto Total</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label id="d-monto-label" class="block text-[11px] c-muted mb-1">Valor cada cuota (S/)</label>
+            <input type="number" step="0.01" id="d-monto" placeholder="190" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] c-muted mb-1">N° Cuotas</label>
+            <input type="number" id="d-cuotas" value="6" min="1" max="60" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] c-muted mb-1">Periodo</label>
+            <select id="d-periodo" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none">
+              <option value="mensual">Mensual</option>
+              <option value="quincenal">Quincenal (15 d)</option>
+              <option value="semanal">Semanal (7 d)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] c-muted mb-1">1er Vencimiento</label>
+            <input type="date" id="d-vencimiento" class="w-full c-input border rounded-xl px-2 py-2 text-sm focus:outline-none" />
+          </div>
+        </div>
+
+        <button type="button" onclick="generarCuotasProvisionales()" class="w-full c-input border font-bold py-2 rounded-xl text-xs c-accent-text hover:opacity-85">
+          Generar desglose provisional ↓
+        </button>
+
+        <div id="d-preview-box" class="hidden space-y-2.5 pt-2 border-t border-zinc-500/20">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold">Cuotas provisionales (editables)</span>
+            <span id="d-preview-total" class="font-bold text-amber-400">Total: S/ 0,00</span>
+          </div>
+          <div id="d-preview-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+          <button type="button" onclick="addCuotaProvisional()" class="w-full c-input border py-1.5 rounded-xl text-xs font-semibold">+ Añadir otra cuota</button>
+        </div>
+      </div>
+
+      <button type="submit" id="fin-submit-btn" class="w-full c-btn-blue font-semibold py-2.5 rounded-xl text-sm transition">
+        Guardar Registro
+      </button>
+    </form>
+  </div>
 
   <!-- MODAL DETALLE Y EDICIÓN DE DEUDA EN CUOTAS -->
   <div id="modal-deuda" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
@@ -1153,10 +1202,15 @@
       window.scrollTo(0, 0);
     }
 
+    function openAddMovModal(tipo) {
+      if (tipo) document.getElementById('m-tipo').value = tipo;
+      if (window.onMovTipoChange) window.onMovTipoChange();
+      document.getElementById('modal-add-mov').classList.remove('hidden');
+    }
+
     function openFinanzasPreset(tipo) {
       switchTab('finanzas');
-      document.getElementById('m-tipo').value = tipo;
-      if (window.onMovTipoChange) window.onMovTipoChange();
+      openAddMovModal(tipo);
     }
 
     function switchUarmView(view) {
@@ -1513,6 +1567,7 @@
         document.getElementById('d-preview-box').classList.add('hidden');
         document.getElementById('d-monto').value = '';
         document.getElementById('m-desc').value = '';
+        closeModal('modal-add-mov');
         return;
       }
 
@@ -1531,6 +1586,7 @@
       document.getElementById('m-monto').value = '';
       document.getElementById('m-desc').value = '';
       document.getElementById('m-fecha').value = todayISO;
+      closeModal('modal-add-mov');
     });
 
     window.openEditMov = (id) => {
@@ -2163,10 +2219,18 @@
       document.getElementById('kpi-por-cobrar').textContent = fmtSoles(porCobrar);
       document.getElementById('kpi-cobrado-sub').textContent = `Cobrado: ${fmtSoles(cobrado)}`;
       document.getElementById('kpi-deudas').textContent = fmtSoles(deudasCuotasRestante + deudasMov);
+      const dispTotal = accInm + accBcp + accIo + accRipley;
+      const deudaTotal = deudasCuotasRestante + deudasMov;
       document.getElementById('acc-inmediato').textContent = fmtSoles(accInm);
       document.getElementById('acc-bcp').textContent = fmtSoles(accBcp);
       document.getElementById('acc-io').textContent = fmtSoles(accIo);
       document.getElementById('acc-ripley').textContent = fmtSoles(accRipley);
+      document.getElementById('fin-sum-debo').textContent = fmtSoles(deudaTotal);
+      document.getElementById('fin-sum-disp').textContent = fmtSoles(dispTotal);
+      document.getElementById('fin-acc-inm').textContent = fmtSoles(accInm);
+      document.getElementById('fin-acc-bcp').textContent = fmtSoles(accBcp);
+      document.getElementById('fin-acc-io').textContent = fmtSoles(accIo);
+      document.getElementById('fin-acc-rip').textContent = fmtSoles(accRipley);
 
       // 4. Ponderados UARM
       let globalPts = 0, globalCred = 0;
@@ -2244,11 +2308,22 @@
       return 'mov-badge-salida';
     }
 
+    function getDueLabel(iso, isPaid) {
+      if (isPaid) return 'Pagada';
+      if (!iso) return 'Sin fecha';
+      const hoy = new Date(todayISO + 'T00:00:00');
+      const target = new Date(iso + 'T00:00:00');
+      const diff = Math.round((target - hoy) / 86400000);
+      if (diff < 0) return `Expiró hace ${Math.abs(diff)} ${Math.abs(diff) === 1 ? 'día' : 'días'}`;
+      if (diff === 0) return 'Vence hoy';
+      return `Faltan ${diff} ${diff === 1 ? 'día' : 'días'}`;
+    }
+
     function renderMovimientos() {
-      // Combinar movimientos directos + deudas en cuotas en una sola lista cronológica
       const unified = [];
 
       movimientos.forEach(m => {
+        const isDeuda = m.tipo === 'DEUDA POR CANCELAR';
         unified.push({
           kind: 'mov',
           id: m.id,
@@ -2257,7 +2332,8 @@
           tipo: m.tipo,
           descripcion: m.descripcion,
           monto: Number(m.monto || 0),
-          pagado: !!m.pagado
+          pagado: !!m.pagado,
+          isPendingDebt: isDeuda && !m.pagado
         });
       });
 
@@ -2270,7 +2346,7 @@
         unified.push({
           kind: 'deuda_cuotas',
           id: d.id,
-          fecha: prox ? prox.fecha : (cuotas[0]?.fecha || ''),
+          fecha: prox ? prox.fecha : (cuotas[cuotas.length - 1]?.fecha || ''),
           createdAt: d.createdAt || 0,
           tipo: 'DEUDA POR CANCELAR',
           descripcion: d.nombre,
@@ -2280,12 +2356,20 @@
           totalCuotas: cuotas.length,
           proxFecha: prox ? prox.fecha : null,
           proxMonto: prox ? prox.monto : 0,
-          pagado: allPaid
+          pagado: allPaid,
+          isPendingDebt: !allPaid
         });
       });
 
-      // Ordenar por fecha más reciente primero
-      unified.sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.createdAt - a.createdAt));
+      // Orden inteligente: primero deudas pendientes ordenadas por las más próximas a vencer (o ya expiradas), luego el resto por fecha reciente
+      unified.sort((a, b) => {
+        if (a.isPendingDebt && !b.isPendingDebt) return -1;
+        if (!a.isPendingDebt && b.isPendingDebt) return 1;
+        if (a.isPendingDebt && b.isPendingDebt) {
+          return (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99');
+        }
+        return b.fecha.localeCompare(a.fecha) || (b.createdAt - a.createdAt);
+      });
 
       const filtrados = unified.filter(item => {
         if (movFilter === 'INGRESOS') return item.kind === 'mov' && item.tipo.startsWith('INGRESO');
@@ -2299,13 +2383,14 @@
 
         if (item.kind === 'deuda_cuotas') {
           const pct = item.totalCuotas ? Math.round((item.pagadas / item.totalCuotas) * 100) : 0;
+          const dueTxt = getDueLabel(item.proxFecha, item.pagado);
           return `
             <div onclick="openDeudaModal('${item.id}')" class="c-card border rounded-xl p-3 space-y-2 cursor-pointer hover:opacity-95 transition ${item.pagado ? 'opacity-65' : ''}">
               <div class="flex items-center justify-between gap-2">
                 <div class="space-y-1">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${badgeCls}">DEUDA POR CANCELAR · ${item.pagadas}/${item.totalCuotas}</span>
-                    <span class="text-[11px] c-dim">${item.proxFecha ? 'Próx: ' + fmtDate(item.proxFecha) : 'Completada'}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${badgeCls}">${dueTxt}</span>
+                    <span class="text-[11px] c-dim">${item.proxFecha ? fmtDate(item.proxFecha) : 'Completada'}</span>
                   </div>
                   <p class="text-xs font-bold ${item.pagado ? 'line-through c-muted' : ''}">${item.descripcion}</p>
                 </div>
@@ -2320,19 +2405,22 @@
             </div>`;
         }
 
-        const isPend = item.tipo === 'DEUDA POR CANCELAR' || item.tipo === 'COMPRA PENDIENTE';
+        const isDeuda = item.tipo === 'DEUDA POR CANCELAR';
+        const isPend = isDeuda || item.tipo === 'COMPRA PENDIENTE';
         const isIn = item.tipo.startsWith('INGRESO');
         const isSal = item.tipo === 'EGRESO INMEDIATO' || item.tipo.startsWith('SALIDA');
         let amountCls = '';
         if (isIn) amountCls = 'text-emerald-400';
         else if (isSal) amountCls = 'text-rose-400';
-        else if (item.tipo === 'DEUDA POR CANCELAR') amountCls = item.pagado ? 'c-dim' : 'text-amber-400';
+        else if (isDeuda) amountCls = item.pagado ? 'c-dim' : 'text-amber-400';
+
+        const badgeLabel = isDeuda ? getDueLabel(item.fecha, item.pagado) : item.tipo;
 
         return `
           <div class="c-card border rounded-xl p-3 flex items-center justify-between gap-2 ${item.pagado ? 'opacity-65' : ''}">
             <div class="space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded border transition ${badgeCls}">${item.tipo}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border transition ${badgeCls}">${badgeLabel}</span>
                 <span class="text-[11px] c-dim">${fmtDate(item.fecha)}</span>
               </div>
               <p class="text-xs font-medium ${item.pagado ? 'line-through c-muted' : ''}">${item.descripcion}</p>

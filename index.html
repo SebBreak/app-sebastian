@@ -138,6 +138,71 @@
       color: #be123c !important;
     }
 
+    /* ==================== COLORES DE MOVIMIENTOS (Estilo Excel) ==================== */
+    /* Ingreso -> Verde de frente */
+    .mov-badge-ingreso {
+      background-color: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      color: #34d399;
+    }
+    body.theme-pastel .mov-badge-ingreso {
+      background-color: #d1fae5;
+      border-color: #059669;
+      color: #065f46;
+    }
+
+    /* Salida / Egreso -> Rojo de frente */
+    .mov-badge-salida {
+      background-color: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+      color: #f87171;
+    }
+    body.theme-pastel .mov-badge-salida {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+
+    /* Deuda por cancelar (pendiente) -> Ámbar oscuro brillante */
+    .mov-badge-deuda {
+      background-color: rgba(180, 83, 9, 0.34);
+      border-color: #f59e0b;
+      color: #fbbf24;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.22);
+    }
+    body.theme-pastel .mov-badge-deuda {
+      background-color: #fef3c7;
+      border-color: #d97706;
+      color: #92400e;
+      box-shadow: 0 0 8px rgba(217, 119, 6, 0.18);
+    }
+
+    /* Deuda pagada -> Ámbar apagado (botón sin iluminar) */
+    .mov-badge-deuda-pagada {
+      background-color: rgba(120, 53, 15, 0.16);
+      border-color: rgba(146, 64, 14, 0.42);
+      color: rgba(217, 119, 6, 0.55);
+      box-shadow: none;
+    }
+    body.theme-pastel .mov-badge-deuda-pagada {
+      background-color: #f5f0e6;
+      border-color: #d6c7b2;
+      color: #a89882;
+      box-shadow: none;
+    }
+
+    /* Tarjetas (iO, BCP, Ripley) y Compras pendientes -> En blanco / neutro por ahora */
+    .mov-badge-neutral {
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #f4f4f5;
+    }
+    body.theme-pastel .mov-badge-neutral {
+      background-color: #ffffff;
+      border-color: #d4d4d8;
+      color: #27272a;
+    }
+
     /* Estilos de tarjetas de malla */
     .malla-card {
       transition: transform 0.15s, opacity 0.2s, box-shadow 0.2s;
@@ -208,7 +273,6 @@
   <!-- ==================== APLICACIÓN PRINCIPAL ==================== -->
   <div id="app-shell" class="hidden">
 
-    <!-- Header Responsivo (PC ancho + Móvil compacto) -->
     <header class="sticky top-0 z-30 c-header backdrop-blur border-b">
       <div class="max-w-7xl mx-auto px-4 pt-3 pb-2 flex items-center justify-between gap-3">
         <div>
@@ -239,11 +303,11 @@
           <button type="button" onclick="switchTab('trabajo')" class="pastel-soft-box bg-emerald-950/60 border border-emerald-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
             <p class="text-xs font-bold text-emerald-400">+ Turno</p>
           </button>
-          <button type="button" onclick="switchTab('finanzas'); switchFinSub('movimientos')" class="pastel-soft-box bg-blue-950/60 border border-blue-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
+          <button type="button" onclick="openFinanzasPreset('INGRESO INMEDIATO')" class="pastel-soft-box bg-blue-950/60 border border-blue-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
             <p class="text-xs font-bold text-blue-400">+ Movim.</p>
           </button>
-          <button type="button" onclick="switchTab('finanzas'); switchFinSub('deudas')" class="pastel-soft-box bg-rose-950/60 border border-rose-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
-            <p class="text-xs font-bold text-rose-400">+ Deuda</p>
+          <button type="button" onclick="openFinanzasPreset('DEUDA POR CANCELAR')" class="pastel-soft-box bg-amber-950/60 border border-amber-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
+            <p class="text-xs font-bold text-amber-400">+ Deuda</p>
           </button>
           <button type="button" onclick="switchTab('uni')" class="pastel-soft-box bg-sky-950/60 border border-sky-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
             <p class="text-xs font-bold text-sky-400">+ UARM</p>
@@ -263,8 +327,8 @@
           </div>
           <div class="c-card border rounded-2xl p-4">
             <p class="text-xs c-muted">Deudas Restantes</p>
-            <p id="kpi-deudas" class="text-xl lg:text-2xl font-bold text-rose-500 mt-1">S/ 0,00</p>
-            <p class="text-[10px] c-dim mt-0.5">Cuotas + Por cancelar</p>
+            <p id="kpi-deudas" class="text-xl lg:text-2xl font-bold text-amber-500 mt-1">S/ 0,00</p>
+            <p class="text-[10px] c-dim mt-0.5">Directas + Cuotas</p>
           </div>
           <div class="c-card border rounded-2xl p-4">
             <p class="text-xs c-muted">Ponderado Último Ciclo</p>
@@ -310,8 +374,6 @@
 
       <!-- ==================== PESTAÑA 2: UARM ==================== -->
       <section id="tab-uni" class="hidden space-y-4">
-
-        <!-- Selector superior UARM: Mis Ciclos vs Malla Curricular -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="grid grid-cols-2 gap-1.5 c-card p-1 rounded-xl border w-full sm:w-80">
             <button type="button" onclick="switchUarmView('ciclos')" id="uarm-btn-ciclos" class="py-1.5 rounded-lg text-xs font-bold c-accent-bg">Mis Ciclos</button>
@@ -324,7 +386,6 @@
 
         <!-- ===== VISTA A: MIS CICLOS ===== -->
         <div id="uarm-view-ciclos" class="space-y-4">
-          <!-- Barra horizontal de ciclos creados + botón Nuevo Ciclo -->
           <div class="flex items-center gap-2 overflow-x-auto pb-1">
             <div id="ciclos-tabs-bar" class="flex items-center gap-1.5"></div>
             <button type="button" onclick="openNewCicloModal()" class="c-card border border-dashed px-3 py-1.5 rounded-xl text-xs font-bold c-accent-text whitespace-nowrap hover:opacity-80">
@@ -332,14 +393,12 @@
             </button>
           </div>
 
-          <!-- Estado vacío si no hay ciclos -->
           <div id="ciclos-empty" class="hidden c-card border rounded-2xl p-8 text-center space-y-3">
             <p class="text-sm font-bold">Aún no tienes ciclos creados</p>
             <p class="text-xs c-muted max-w-md mx-auto">Crea tu primer ciclo (ej. Ciclo 1 o 2026-2) para registrar tus cursos desde la malla, calcular tus notas (30/40/30) y llevar tu control de asistencias.</p>
             <button type="button" onclick="openNewCicloModal()" class="c-btn-primary px-4 py-2 rounded-xl text-xs font-bold">+ Crear mi primer ciclo</button>
           </div>
 
-          <!-- Contenido del ciclo seleccionado -->
           <div id="ciclo-active-container" class="hidden space-y-4">
             <div class="c-card border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
@@ -362,10 +421,7 @@
               </div>
             </div>
 
-            <!-- SUBPESTAÑA NOTAS DEL CICLO -->
             <div id="ciclo-pane-notas" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
-
-            <!-- SUBPESTAÑA ASISTENCIAS DEL CICLO -->
             <div id="ciclo-pane-asistencia" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
           </div>
         </div>
@@ -389,10 +445,8 @@
             </div>
           </div>
 
-          <!-- Info contextual al tocar un curso -->
           <div id="malla-info-bar" class="hidden c-card border rounded-2xl p-3 text-xs flex flex-wrap items-center justify-between gap-2"></div>
 
-          <!-- Tablero horizontal con SVG overlay para sogas y flechas -->
           <div class="c-card border rounded-2xl p-3 overflow-x-auto relative" id="malla-scroll-wrap">
             <div id="malla-board-wrapper" class="relative inline-block min-w-full">
               <svg id="malla-svg-ropes" class="absolute inset-0 pointer-events-none" style="z-index: 1;"></svg>
@@ -401,7 +455,6 @@
             </div>
           </div>
 
-          <!-- Leyenda inferior de ciclos reales (para filtrar sogas) -->
           <div class="c-card border rounded-2xl p-3 space-y-2">
             <div class="flex items-center justify-between">
               <p class="text-[11px] font-semibold uppercase tracking-wider c-muted">Tus Ciclos Reales en la Malla (toca uno para enfocar)</p>
@@ -491,37 +544,17 @@
         </div>
       </section>
 
-      <!-- ==================== PESTAÑA 4: FINANZAS (Movimientos + Deudas) ==================== -->
-      <section id="tab-finanzas" class="hidden space-y-4">
-        <div class="grid grid-cols-2 gap-1.5 c-card p-1 rounded-xl border w-full sm:w-80">
-          <button type="button" onclick="switchFinSub('movimientos')" id="fin-btn-movimientos" class="py-1.5 rounded-lg text-xs font-bold c-accent-bg">Movimientos</button>
-          <button type="button" onclick="switchFinSub('deudas')" id="fin-btn-deudas" class="py-1.5 rounded-lg text-xs font-bold c-muted">Deudas y Cuotas</button>
-        </div>
+      <!-- ==================== PESTAÑA 4: FINANZAS UNIFICADA (Todo junto como Excel) ==================== -->
+      <section id="tab-finanzas" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-        <!-- SUBPESTAÑA: MOVIMIENTOS -->
-        <div id="fin-view-movimientos" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- FORMULARIO UNIFICADO -->
           <form id="form-movimiento" class="lg:col-span-5 c-card border rounded-2xl p-4 space-y-3.5">
-            <h2 class="text-sm font-bold">Registrar Movimiento</h2>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] c-muted mb-1">Fecha</label>
-                <input type="date" id="m-fecha" required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] c-muted mb-1">Monto (S/)</label>
-                <input type="number" step="0.01" id="m-monto" placeholder="0.00" required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
-              </div>
-            </div>
+            <h2 class="text-sm font-bold">Registrar en Finanzas</h2>
 
             <div>
-              <label class="block text-[11px] c-muted mb-1">Descripción</label>
-              <input type="text" id="m-desc" placeholder="Ej: Almuerzo, Pago, Cuota..." required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
-            </div>
-
-            <div>
-              <label class="block text-[11px] c-muted mb-1">Tipo</label>
-              <select id="m-tipo" required class="w-full c-input border rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+              <label class="block text-[11px] c-muted mb-1">Tipo de Registro</label>
+              <select id="m-tipo" onchange="onMovTipoChange()" required class="w-full c-input border rounded-xl px-3 py-2.5 text-sm focus:outline-none font-medium">
                 <option value="INGRESO INMEDIATO">INGRESO INMEDIATO</option>
                 <option value="EGRESO INMEDIATO">EGRESO INMEDIATO</option>
                 <option value="DEUDA POR CANCELAR">DEUDA POR CANCELAR</option>
@@ -535,11 +568,85 @@
               </select>
             </div>
 
-            <button type="submit" class="w-full c-btn-blue font-semibold py-2.5 rounded-xl text-sm transition">
-              Guardar Movimiento
+            <!-- Selector Directo vs En Cuotas (solo visible cuando Tipo = DEUDA POR CANCELAR) -->
+            <div id="deuda-mode-switch-box" class="hidden space-y-1.5 pt-0.5">
+              <label class="block text-[11px] text-amber-400 font-semibold">Modalidad de Deuda</label>
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl border c-input">
+                <button type="button" id="dm-directo" onclick="setDeudaModalidad('directo')" class="py-1.5 rounded-lg text-xs font-bold c-accent-bg">Directo (1 pago)</button>
+                <button type="button" id="dm-cuotas" onclick="setDeudaModalidad('cuotas')" class="py-1.5 rounded-lg text-xs font-bold c-muted">En Cuotas</button>
+              </div>
+            </div>
+
+            <!-- Campos estándar (Directo) -->
+            <div id="mov-direct-fields" class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] c-muted mb-1">Fecha</label>
+                <input type="date" id="m-fecha" class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] c-muted mb-1">Monto (S/)</label>
+                <input type="number" step="0.01" id="m-monto" placeholder="0.00" class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] c-muted mb-1">Descripción / Acreedor</label>
+              <input type="text" id="m-desc" placeholder="Ej: Almuerzo, Pago, MiPréstamo..." required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+            </div>
+
+            <!-- Campos expandibles cuando se elige DEUDA POR CANCELAR -> En Cuotas -->
+            <div id="mov-cuotas-fields" class="hidden space-y-3 pt-2 border-t border-zinc-500/20">
+              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl border c-input">
+                <button type="button" id="d-mode-cuota" onclick="setDeudaCalcMode('cuota')" class="py-1.5 rounded-lg text-[11px] font-bold c-accent-bg">Valor por Cuota</button>
+                <button type="button" id="d-mode-total" onclick="setDeudaCalcMode('total')" class="py-1.5 rounded-lg text-[11px] font-bold c-muted">Monto Total</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label id="d-monto-label" class="block text-[11px] c-muted mb-1">Valor cada cuota (S/)</label>
+                  <input type="number" step="0.01" id="d-monto" placeholder="190" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] c-muted mb-1">N° Cuotas</label>
+                  <input type="number" id="d-cuotas" value="6" min="1" max="60" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] c-muted mb-1">Periodo</label>
+                  <select id="d-periodo" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none">
+                    <option value="mensual">Mensual</option>
+                    <option value="quincenal">Quincenal (15 d)</option>
+                    <option value="semanal">Semanal (7 d)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] c-muted mb-1">1er Vencimiento</label>
+                  <input type="date" id="d-vencimiento" class="w-full c-input border rounded-xl px-2 py-2 text-sm focus:outline-none" />
+                </div>
+              </div>
+
+              <button type="button" onclick="generarCuotasProvisionales()" class="w-full c-input border font-bold py-2 rounded-xl text-xs c-accent-text hover:opacity-85">
+                Generar desglose provisional ↓
+              </button>
+
+              <div id="d-preview-box" class="hidden space-y-2.5 pt-2 border-t border-zinc-500/20">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold">Cuotas provisionales (editables)</span>
+                  <span id="d-preview-total" class="font-bold text-amber-400">Total: S/ 0,00</span>
+                </div>
+                <div id="d-preview-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+                <button type="button" onclick="addCuotaProvisional()" class="w-full c-input border py-1.5 rounded-xl text-xs font-semibold">+ Añadir otra cuota</button>
+              </div>
+            </div>
+
+            <button type="submit" id="fin-submit-btn" class="w-full c-btn-blue font-semibold py-2.5 rounded-xl text-sm transition">
+              Guardar Registro
             </button>
           </form>
 
+          <!-- LISTA ÚNICA DE MOVIMIENTOS Y DEUDAS -->
           <div class="lg:col-span-7 space-y-3">
             <div class="flex gap-1.5 overflow-x-auto pb-1">
               <button type="button" onclick="setMovFilter('TODOS')" id="mf-TODOS" class="c-accent-bg px-3 py-1 rounded-full text-xs whitespace-nowrap font-bold">Todos</button>
@@ -549,71 +656,7 @@
             </div>
             <div id="mov-list" class="space-y-2"></div>
           </div>
-        </div>
 
-        <!-- SUBPESTAÑA: DEUDAS FLEXIBLES -->
-        <div id="fin-view-deudas" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div class="lg:col-span-5 c-card border rounded-2xl p-4 space-y-3.5">
-            <h2 class="text-sm font-bold">Nueva Deuda / Plan de Cuotas</h2>
-
-            <div>
-              <label class="block text-[11px] c-muted mb-1">Nombre de la deuda / Acreedor</label>
-              <input type="text" id="d-nombre" placeholder="Ej: MiPréstamo, Tarjeta, Laptop..." class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
-            </div>
-
-            <!-- Selector de modo: Valor por Cuota vs Total -->
-            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl border c-input">
-              <button type="button" id="d-mode-cuota" onclick="setDeudaCalcMode('cuota')" class="py-1.5 rounded-lg text-[11px] font-bold c-accent-bg">Valor por Cuota</button>
-              <button type="button" id="d-mode-total" onclick="setDeudaCalcMode('total')" class="py-1.5 rounded-lg text-[11px] font-bold c-muted">Monto Total</button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label id="d-monto-label" class="block text-[11px] c-muted mb-1">Valor cada cuota (S/)</label>
-                <input type="number" step="0.01" id="d-monto" placeholder="190" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] c-muted mb-1">N° Cuotas</label>
-                <input type="number" id="d-cuotas" value="6" min="1" max="60" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] c-muted mb-1">Periodo</label>
-                <select id="d-periodo" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none">
-                  <option value="mensual">Mensual</option>
-                  <option value="quincenal">Quincenal (15 d)</option>
-                  <option value="semanal">Semanal (7 d)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] c-muted mb-1">1er Vencimiento</label>
-                <input type="date" id="d-vencimiento" class="w-full c-input border rounded-xl px-2 py-2 text-sm focus:outline-none" />
-              </div>
-            </div>
-
-            <button type="button" onclick="generarCuotasProvisionales()" class="w-full c-input border font-bold py-2 rounded-xl text-xs c-accent-text hover:opacity-85">
-              Generar desglose provisional ↓
-            </button>
-
-            <!-- Vista previa editable antes de registrar -->
-            <div id="d-preview-box" class="hidden space-y-2.5 pt-2 border-t border-zinc-500/20">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold">Cuotas provisionales (editables)</span>
-                <span id="d-preview-total" class="font-bold text-rose-500">Total: S/ 0,00</span>
-              </div>
-              <div id="d-preview-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
-              <div class="flex gap-2">
-                <button type="button" onclick="addCuotaProvisional()" class="flex-1 c-input border py-2 rounded-xl text-xs font-semibold">+ Añadir cuota</button>
-                <button type="button" onclick="registrarDeudaFinal()" class="flex-1 c-btn-rose py-2 rounded-xl text-xs font-bold">Registrar Deuda</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="lg:col-span-7 space-y-3">
-            <div id="deudas-list" class="space-y-3"></div>
-          </div>
         </div>
       </section>
 
@@ -622,7 +665,7 @@
 
   <!-- ==================== MODALES ==================== -->
 
-  <!-- MODAL DETALLE Y EDICIÓN DE DEUDA -->
+  <!-- MODAL DETALLE Y EDICIÓN DE DEUDA EN CUOTAS -->
   <div id="modal-deuda" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <div class="c-card border w-full max-w-lg rounded-2xl p-4 max-h-[88vh] flex flex-col">
       <div class="flex justify-between items-start pb-3 border-b border-zinc-500/20 gap-2">
@@ -766,7 +809,7 @@
     </form>
   </div>
 
-  <!-- MODAL CONFIGURAR CALENDARIO DE ASISTENCIAS (PROVISIONAL -> OFICIAL) -->
+  <!-- MODAL CONFIGURAR CALENDARIO DE ASISTENCIAS -->
   <div id="modal-asist-config" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <div class="c-card border w-full max-w-lg rounded-2xl p-4 max-h-[90vh] flex flex-col space-y-3">
       <div class="flex justify-between items-start pb-2 border-b border-zinc-500/20">
@@ -813,7 +856,7 @@
     </div>
   </div>
 
-  <!-- MODAL LISTA OFICIAL DE ASISTENCIAS (MARCAR FUI / NO FUI) -->
+  <!-- MODAL LISTA OFICIAL DE ASISTENCIAS -->
   <div id="modal-asist-list" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <div class="c-card border w-full max-w-lg rounded-2xl p-4 max-h-[88vh] flex flex-col space-y-3">
       <div class="flex justify-between items-start pb-2 border-b border-zinc-500/20">
@@ -832,7 +875,6 @@
 
   <!-- ==================== SCRIPT UI & DATOS BASE ==================== -->
   <script>
-    // ===== MALLA CURRICULAR OFICIAL INGENIERÍA INDUSTRIAL UARM (Para todos los usuarios) =====
     const MALLA_UARM = [
       // Ciclo 1
       { code:'20211015101', name:'Ética y Ciudadanía', cred:3, ciclo:1, req:[] },
@@ -930,14 +972,13 @@
       };
     }
 
-    // Historial exclusivo del usuario 'sebastian' (solo se precarga si su colección 'ciclos' está vacía)
     const SEBASTIAN_SEED_CICLOS = [
       {
         nombre: 'Ciclo 1 (2023-2)', order: 1, color: '#ef4444',
         cursos: [
           mkSeedCurso('20211015301', 18, 18, 18, false),
           mkSeedCurso('20211015203', 15, 15, 15, false),
-          mkSeedCurso('20211015202', 6, 16, 6, true),   // Reprobado (T10/P16 -> reprobado)
+          mkSeedCurso('20211015202', 6, 16, 6, true),
           mkSeedCurso('20211015201', 14, 14, 14, true),
           mkSeedCurso('20211015103', 12, 12, 12, false),
           mkSeedCurso('20211015102', 11, 11, 11, true),
@@ -950,7 +991,7 @@
           mkSeedCurso('20211015106', 14, 14, 14, false),
           mkSeedCurso('20211015105', 13, 11, 13, true),
           mkSeedCurso('20211015104', 16, 16, 16, false),
-          mkSeedCurso('20211015202', 13, 13, 13, true),  // Aprobado en 2do intento
+          mkSeedCurso('20211015202', 13, 13, 13, true),
           mkSeedCurso('20211015206', 13, 13, 13, true),
           mkSeedCurso('20211015302', 15, 15, 15, false)
         ]
@@ -969,21 +1010,21 @@
       {
         nombre: 'Ciclo 4 (2025-1)', order: 4, color: '#22c55e',
         cursos: [
-          mkSeedCurso('20211015304', 0, 0, 0, false),    // Reprobado
-          mkSeedCurso('20211015216', 10, 10, 10, false), // Reprobado
-          mkSeedCurso('20211015209', 11, 10, 11, true),  // Aprobado (10.6)
+          mkSeedCurso('20211015304', 0, 0, 0, false),
+          mkSeedCurso('20211015216', 10, 10, 10, false),
+          mkSeedCurso('20211015209', 11, 10, 11, true),
           mkSeedCurso('20211015208', 13, 14, 13, true),
-          mkSeedCurso('20211015207', 9, 9, 9, true)      // Reprobado
+          mkSeedCurso('20211015207', 9, 9, 9, true)
         ]
       },
       {
         nombre: 'Ciclo 5 (2025-2)', order: 5, color: '#06b6d4',
         cursos: [
-          mkSeedCurso('20211015304', 13, 13, 13, false), // Aprobado en 2do intento
-          mkSeedCurso('20211015216', 20, 20, 20, false), // Aprobado en 2do intento
+          mkSeedCurso('20211015304', 13, 13, 13, false),
+          mkSeedCurso('20211015216', 20, 20, 20, false),
           mkSeedCurso('20211015213', 12, 13, 12, true),
           mkSeedCurso('20211015211', 13, 15, 13, true),
-          mkSeedCurso('20211015207', 12, 16, 12, true),  // Aprobado en 2do intento
+          mkSeedCurso('20211015207', 12, 16, 12, true),
           mkSeedCurso('20211015110', 16, 16, 16, false)
         ]
       },
@@ -1001,9 +1042,9 @@
           mkSeedCurso('20211015224', 12, 12, 12, false),
           mkSeedCurso('20211015221', 15, 15, 15, false),
           mkSeedCurso('20211015220', 19, 19, 19, false),
-          mkSeedCurso('20211015214', 9, 9, 9, false),    // Reprobado
-          mkSeedCurso('20211015212', 8, 12, 8, true),    // Reprobado (9.6)
-          mkSeedCurso('20211015109', 8, 8, 8, true)      // Reprobado
+          mkSeedCurso('20211015214', 9, 9, 9, false),
+          mkSeedCurso('20211015212', 8, 12, 8, true),
+          mkSeedCurso('20211015109', 8, 8, 8, true)
         ]
       },
       {
@@ -1011,10 +1052,10 @@
         cursos: [
           mkSeedCurso('20211015307', 15, 15, 15, false),
           mkSeedCurso('20211015231', 12, 12, 12, false),
-          mkSeedCurso('20211015217', 9, 9, 9, false),    // Reprobado último intento
-          mkSeedCurso('20211015214', 12, 12, 12, false), // Aprobado en 2do intento
-          mkSeedCurso('20211015212', 11, 11, 11, true),  // Aprobado en 2do intento
-          mkSeedCurso('20211015109', 12, 14, 12, true)   // Aprobado en 2do intento
+          mkSeedCurso('20211015217', 9, 9, 9, false),
+          mkSeedCurso('20211015214', 12, 12, 12, false),
+          mkSeedCurso('20211015212', 11, 11, 11, true),
+          mkSeedCurso('20211015109', 12, 14, 12, true)
         ]
       }
     ];
@@ -1112,11 +1153,10 @@
       window.scrollTo(0, 0);
     }
 
-    function switchFinSub(sub) {
-      document.getElementById('fin-view-movimientos').classList.toggle('hidden', sub !== 'movimientos');
-      document.getElementById('fin-view-deudas').classList.toggle('hidden', sub !== 'deudas');
-      document.getElementById('fin-btn-movimientos').className = sub === 'movimientos' ? 'py-1.5 rounded-lg text-xs font-bold c-accent-bg' : 'py-1.5 rounded-lg text-xs font-bold c-muted';
-      document.getElementById('fin-btn-deudas').className = sub === 'deudas' ? 'py-1.5 rounded-lg text-xs font-bold c-accent-bg' : 'py-1.5 rounded-lg text-xs font-bold c-muted';
+    function openFinanzasPreset(tipo) {
+      switchTab('finanzas');
+      document.getElementById('m-tipo').value = tipo;
+      if (window.onMovTipoChange) window.onMovTipoChange();
     }
 
     function switchUarmView(view) {
@@ -1163,7 +1203,8 @@
     let activeCicloId = null;
     let sebastianSeeded = false;
 
-    // Estado Deuda provisional
+    // Estado Finanzas unificado (Deuda directo vs cuotas)
+    let deudaModalidad = 'directo';
     let deudaCalcMode = 'cuota';
     let deudaProvCuotas = [];
 
@@ -1276,7 +1317,6 @@
 
       unsubs.push(onSnapshot(query(userCol('ciclos'), orderBy('order', 'asc')), async (snap) => {
         ciclos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        // Precarga automática exclusiva para 'sebastian' si su cuenta aún no tiene ciclos creados
         if (ciclos.length === 0 && currentUsername === 'sebastian' && !sebastianSeeded) {
           sebastianSeeded = true;
           for (const c of SEBASTIAN_SEED_CICLOS) {
@@ -1354,57 +1394,27 @@
       closeModal('modal-edit-turno');
     });
 
-    // ==================== MOVIMIENTOS (Crear + Editar) ====================
-    window.setMovFilter = (f) => {
-      movFilter = f;
-      ['TODOS', 'INGRESOS', 'EGRESOS', 'PENDIENTES'].forEach(k => {
-        const el = document.getElementById('mf-' + k);
-        if (el) el.className = (k === f)
-          ? 'c-accent-bg px-3 py-1 rounded-full text-xs whitespace-nowrap font-bold'
-          : 'c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted';
-      });
-      renderMovimientos();
+    // ==================== FINANZAS UNIFICADA (Movimientos + Deudas Directas/Cuotas) ====================
+    window.onMovTipoChange = () => {
+      const tipo = document.getElementById('m-tipo').value;
+      const isDeuda = tipo === 'DEUDA POR CANCELAR';
+      document.getElementById('deuda-mode-switch-box').classList.toggle('hidden', !isDeuda);
+      if (!isDeuda) {
+        setDeudaModalidad('directo');
+      } else {
+        setDeudaModalidad(deudaModalidad);
+      }
     };
 
-    document.getElementById('form-movimiento').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUid) return;
-      await addDoc(userCol('movimientos'), {
-        fecha: document.getElementById('m-fecha').value,
-        descripcion: document.getElementById('m-desc').value.trim(),
-        monto: parseFloat(document.getElementById('m-monto').value) || 0,
-        tipo: document.getElementById('m-tipo').value,
-        pagado: false,
-        createdAt: Date.now()
-      });
-      e.target.reset();
-      document.getElementById('m-fecha').value = todayISO;
-    });
-
-    window.openEditMov = (id) => {
-      const m = movimientos.find(x => x.id === id);
-      if (!m) return;
-      document.getElementById('em-id').value = m.id;
-      document.getElementById('em-fecha').value = m.fecha;
-      document.getElementById('em-monto').value = m.monto;
-      document.getElementById('em-desc').value = m.descripcion;
-      document.getElementById('em-tipo').value = m.tipo;
-      document.getElementById('modal-edit-mov').classList.remove('hidden');
+    window.setDeudaModalidad = (mod) => {
+      deudaModalidad = mod;
+      const isCuotas = mod === 'cuotas' && document.getElementById('m-tipo').value === 'DEUDA POR CANCELAR';
+      document.getElementById('dm-directo').className = !isCuotas ? 'py-1.5 rounded-lg text-xs font-bold c-accent-bg' : 'py-1.5 rounded-lg text-xs font-bold c-muted';
+      document.getElementById('dm-cuotas').className = isCuotas ? 'py-1.5 rounded-lg text-xs font-bold c-accent-bg' : 'py-1.5 rounded-lg text-xs font-bold c-muted';
+      document.getElementById('mov-direct-fields').classList.toggle('hidden', isCuotas);
+      document.getElementById('mov-cuotas-fields').classList.toggle('hidden', !isCuotas);
     };
 
-    document.getElementById('form-edit-mov').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const id = document.getElementById('em-id').value;
-      await updateDoc(userDoc('movimientos', id), {
-        fecha: document.getElementById('em-fecha').value,
-        monto: parseFloat(document.getElementById('em-monto').value) || 0,
-        descripcion: document.getElementById('em-desc').value.trim(),
-        tipo: document.getElementById('em-tipo').value
-      });
-      closeModal('modal-edit-mov');
-    });
-
-    // ==================== DEUDAS FLEXIBLES (Provisional + Aplazamientos) ====================
     window.setDeudaCalcMode = (mode) => {
       deudaCalcMode = mode;
       document.getElementById('d-mode-cuota').className = mode === 'cuota' ? 'py-1.5 rounded-lg text-[11px] font-bold c-accent-bg' : 'py-1.5 rounded-lg text-[11px] font-bold c-muted';
@@ -1475,19 +1485,78 @@
       renderDeudaProvisional();
     };
 
-    window.registrarDeudaFinal = async () => {
-      if (!currentUid) return;
-      const nombre = document.getElementById('d-nombre').value.trim();
-      if (!nombre) return alert('Escribe el nombre de la deuda.');
-      if (!deudaProvCuotas.length) return alert('Agrega al menos una cuota.');
-      const total = Number(deudaProvCuotas.reduce((a, c) => a + Number(c.monto || 0), 0).toFixed(2));
-      await addDoc(userCol('deudas'), { nombre, total, cuotas: deudaProvCuotas, createdAt: Date.now() });
-      document.getElementById('d-nombre').value = '';
-      document.getElementById('d-monto').value = '';
-      deudaProvCuotas = [];
-      document.getElementById('d-preview-box').classList.add('hidden');
+    window.setMovFilter = (f) => {
+      movFilter = f;
+      ['TODOS', 'INGRESOS', 'EGRESOS', 'PENDIENTES'].forEach(k => {
+        const el = document.getElementById('mf-' + k);
+        if (el) el.className = (k === f)
+          ? 'c-accent-bg px-3 py-1 rounded-full text-xs whitespace-nowrap font-bold'
+          : 'c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted';
+      });
+      renderMovimientos();
     };
 
+    document.getElementById('form-movimiento').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUid) return;
+      const tipo = document.getElementById('m-tipo').value;
+      const desc = document.getElementById('m-desc').value.trim();
+
+      if (tipo === 'DEUDA POR CANCELAR' && deudaModalidad === 'cuotas') {
+        if (!deudaProvCuotas.length) {
+          generarCuotasProvisionales();
+          if (!deudaProvCuotas.length) return;
+        }
+        const total = Number(deudaProvCuotas.reduce((a, c) => a + Number(c.monto || 0), 0).toFixed(2));
+        await addDoc(userCol('deudas'), { nombre: desc, total, cuotas: deudaProvCuotas, createdAt: Date.now() });
+        deudaProvCuotas = [];
+        document.getElementById('d-preview-box').classList.add('hidden');
+        document.getElementById('d-monto').value = '';
+        document.getElementById('m-desc').value = '';
+        return;
+      }
+
+      const fecha = document.getElementById('m-fecha').value || todayISO;
+      const monto = parseFloat(document.getElementById('m-monto').value) || 0;
+      if (monto <= 0) return alert('Ingresa un monto válido.');
+
+      await addDoc(userCol('movimientos'), {
+        fecha,
+        descripcion: desc,
+        monto,
+        tipo,
+        pagado: false,
+        createdAt: Date.now()
+      });
+      document.getElementById('m-monto').value = '';
+      document.getElementById('m-desc').value = '';
+      document.getElementById('m-fecha').value = todayISO;
+    });
+
+    window.openEditMov = (id) => {
+      const m = movimientos.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('em-id').value = m.id;
+      document.getElementById('em-fecha').value = m.fecha;
+      document.getElementById('em-monto').value = m.monto;
+      document.getElementById('em-desc').value = m.descripcion;
+      document.getElementById('em-tipo').value = m.tipo;
+      document.getElementById('modal-edit-mov').classList.remove('hidden');
+    };
+
+    document.getElementById('form-edit-mov').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('em-id').value;
+      await updateDoc(userDoc('movimientos', id), {
+        fecha: document.getElementById('em-fecha').value,
+        monto: parseFloat(document.getElementById('em-monto').value) || 0,
+        descripcion: document.getElementById('em-desc').value.trim(),
+        tipo: document.getElementById('em-tipo').value
+      });
+      closeModal('modal-edit-mov');
+    });
+
+    // Modales de Deudas en Cuotas
     window.openDeudaModal = (id) => { activeDeudaId = id; renderDeudaModal(); document.getElementById('modal-deuda').classList.remove('hidden'); };
     window.closeDeudaModal = () => { activeDeudaId = null; document.getElementById('modal-deuda').classList.add('hidden'); };
 
@@ -1541,14 +1610,14 @@
     window.deleteDocItem = async (col, id) => { if (confirm('¿Eliminar este registro?')) await deleteDoc(userDoc(col, id)); };
     window.toggleMovPagado = async (id, val) => { await updateDoc(userDoc('movimientos', id), { pagado: !val }); };
 
-    // ==================== UARM: CICLOS, NOTAS (30/40/30) Y ASISTENCIAS ====================
+    // ==================== UARM: CICLOS, NOTAS (ENTEROS) Y ASISTENCIAS ====================
     function calcNotaCurso(c) {
       const p = c.parcial === '' || c.parcial == null ? null : Number(c.parcial);
       const t = c.trabajo === '' || c.trabajo == null ? null : Number(c.trabajo);
       const f = c.final === '' || c.final == null ? null : Number(c.final);
       if (p === null && t === null && f === null) return { nota: null, hasAny: false };
       const val = (p || 0) * 0.30 + (t || 0) * 0.40 + (f || 0) * 0.30;
-      return { nota: Number(val.toFixed(2)), hasAny: true };
+      return { nota: Math.round(val), hasAny: true };
     }
 
     function calcCicloPonderado(ciclo) {
@@ -1614,7 +1683,6 @@
       closeModal('modal-ciclo');
     };
 
-    // Agregar curso al ciclo desde la Malla
     window.openAddCursoModal = () => {
       if (!activeCicloId) return;
       const sel = document.getElementById('ac-select');
@@ -1679,13 +1747,6 @@
       await updateDoc(userDoc('ciclos', ciclo.id), { cursos: cursosUpd });
     };
 
-    window.toggleCursoPractico = async (cursoUid) => {
-      const ciclo = ciclos.find(x => x.id === activeCicloId);
-      if (!ciclo) return;
-      const cursosUpd = (ciclo.cursos || []).map(c => c.uid === cursoUid ? { ...c, hasPractico: !c.hasPractico } : c);
-      await updateDoc(userDoc('ciclos', ciclo.id), { cursos: cursosUpd });
-    };
-
     window.deleteCursoFromCiclo = async (cursoUid) => {
       const ciclo = ciclos.find(x => x.id === activeCicloId);
       if (!ciclo || !confirm('¿Quitar este curso del ciclo?')) return;
@@ -1693,11 +1754,10 @@
       await updateDoc(userDoc('ciclos', ciclo.id), { cursos: cursosUpd });
     };
 
-    // ==================== ASISTENCIAS PROVISIONAL -> OFICIAL + AUTO-FALTA ====================
+    // ==================== ASISTENCIAS ====================
     function getEffectiveStatus(session) {
       if (session.estado === 'ASISTIO') return 'ASISTIO';
       if (session.estado === 'FALTA') return 'FALTA';
-      // Si la fecha ya pasó y no fue marcada, cuenta automáticamente como FALTA
       if (session.fecha && session.fecha < todayISO) return 'FALTA_AUTO';
       return 'PENDIENTE';
     }
@@ -1852,10 +1912,9 @@
       await updateDoc(userDoc('ciclos', ciclo.id), { cursos: cursosUpd });
     };
 
-    // ==================== MALLA CURRICULAR INTERACTIVA + SOGAS + FLECHAS ====================
+    // ==================== MALLA CURRICULAR INTERACTIVA ====================
     function computeMallaStatusMap() {
-      // Recorre ciclos en orden cronológico para determinar historial de cada código
-      const hist = {}; // code -> { attempts: [{cicloId, cicloName, color, passed, nota}], passedEver, failedEver, lastPassed }
+      const hist = {};
       const ordered = [...ciclos].sort((a, b) => (a.order || 0) - (b.order || 0));
       ordered.forEach(ci => {
         (ci.cursos || []).forEach(cu => {
@@ -1927,7 +1986,7 @@
           const isSel = selCourse && selCourse.code === m.code;
           const dots = info.hist.attempts.map(a => `<span title="${a.cicloName}" class="w-2.5 h-2.5 rounded-full border border-black/30 inline-block" style="background:${a.color}"></span>`).join('');
           const lastAtt = info.hist.attempts[info.hist.attempts.length - 1];
-          const notaBadge = (lastAtt && lastAtt.nota !== null) ? `<span class="text-[10px] font-bold opacity-90">${fmtNum(lastAtt.nota)}</span>` : '';
+          const notaBadge = (lastAtt && lastAtt.nota !== null) ? `<span class="text-[10px] font-bold opacity-90">${lastAtt.nota}</span>` : '';
 
           html += `
             <div data-code="${m.code}" onclick="selectMallaCourse('${m.code}')" class="malla-card malla-${info.state} ${isDim ? 'malla-dimmed' : ''} ${isSel ? 'malla-selected' : ''} border-2 rounded-xl p-2 cursor-pointer min-h-[72px] flex flex-col justify-between">
@@ -1945,7 +2004,6 @@
       document.getElementById('malla-progress-summary').textContent = `${approvedCount} / ${MALLA_UARM.length} cursos aprobados`;
       document.getElementById('btn-clear-malla').classList.toggle('hidden', !selectedMallaCode && !focusedMallaCicloId);
 
-      // Info bar del curso seleccionado
       const infoBar = document.getElementById('malla-info-bar');
       if (selCourse) {
         const reqs = selCourse.req || [];
@@ -1962,7 +2020,6 @@
         infoBar.classList.add('hidden');
       }
 
-      // Leyenda de ciclos reales abajo
       const legend = document.getElementById('malla-ciclos-legend');
       legend.innerHTML = ciclos.map(ci => {
         const active = focusedMallaCicloId === ci.id;
@@ -1973,7 +2030,6 @@
           </button>`;
       }).join('') || '<p class="text-xs c-dim">Crea ciclos en "Mis Ciclos" para verlos agrupados aquí.</p>';
 
-      // Dibujar SVG de Sogas y Flechas de Dependencias
       requestAnimationFrame(() => drawMallaOverlays(statusMap, selCourse));
     };
 
@@ -2005,7 +2061,6 @@
         };
       };
 
-      // 1. Sogas / Nubes de ciclos reales
       let ropesHtml = '';
       const showRopes = document.getElementById('toggle-malla-ropes')?.checked;
       if (showRopes) {
@@ -2017,13 +2072,11 @@
             if (box) pts.push(box);
           });
           if (!pts.length) return;
-          // Ordenar puntos para formar un trazo limpio tipo soga
           pts.sort((a, b) => a.cx - b.cx || a.cy - b.cy);
           const color = ci.color || '#10b981';
           const opacity = focusedMallaCicloId ? '0.85' : '0.42';
           const strokeW = focusedMallaCicloId ? '5' : '3.5';
 
-          // Contorno suave alrededor de cada tarjeta del ciclo + soga conectora entre ellas
           pts.forEach(p => {
             const pad = 4 + (idx % 3) * 2;
             ropesHtml += `<rect x="${p.x - pad}" y="${p.y - pad}" width="${p.w + pad*2}" height="${p.h + pad*2}" rx="14" fill="none" stroke="${color}" stroke-width="${focusedMallaCicloId ? 3 : 2}" stroke-dasharray="${focusedMallaCicloId ? '0' : '6 4'}" opacity="${opacity}" />`;
@@ -2040,7 +2093,6 @@
       }
       svgRopes.innerHTML = ropesHtml;
 
-      // 2. Flechas de dependencias al seleccionar un curso
       let depsHtml = '';
       if (selCourse && (selCourse.req || []).length > 0) {
         const targetBox = getCardBox(selCourse.code);
@@ -2103,7 +2155,7 @@
         if (m.tipo === 'DEUDA POR CANCELAR' && !m.pagado) deudasMov += val;
       });
 
-      // 3. Deudas
+      // 3. Deudas en cuotas
       let deudasCuotasRestante = 0;
       deudas.forEach(d => (d.cuotas || []).forEach(c => { if (!c.pagada) deudasCuotasRestante += Number(c.monto || 0); }));
 
@@ -2133,7 +2185,6 @@
       document.getElementById('uarm-prom-global').textContent = promGlobal !== null ? fmtNum(promGlobal) : '--';
       document.getElementById('uarm-cred-global').textContent = globalCred;
 
-      // Render grupos de pago
       const htmlGrupos = Object.keys(gruposPago).sort().map(fp => {
         const g = gruposPago[fp];
         return `
@@ -2148,7 +2199,6 @@
       document.getElementById('resumen-pagos-tabla').innerHTML = htmlGrupos;
       document.getElementById('work-grouped-list').innerHTML = htmlGrupos;
 
-      // Render historial turnos (con lápiz discreto)
       document.getElementById('work-list').innerHTML = turnos.map(t => {
         const isCob = t.estado === 'COBRADO';
         return `
@@ -2173,64 +2223,130 @@
       }).join('');
 
       renderMovimientos();
-      renderDeudas();
       renderUarm();
       if (activeDeudaId) renderDeudaModal();
       if (!document.getElementById('modal-asist-list').classList.contains('hidden')) renderAsistListModal();
       if (!document.getElementById('uarm-view-malla').classList.contains('hidden')) window.renderMalla();
     }
 
-    function renderMovimientos() {
-      const filtrados = movimientos.filter(m => {
-        if (movFilter === 'INGRESOS') return m.tipo.startsWith('INGRESO');
-        if (movFilter === 'EGRESOS') return m.tipo.startsWith('EGRESO') || m.tipo.startsWith('SALIDA');
-        if (movFilter === 'PENDIENTES') return m.tipo === 'DEUDA POR CANCELAR' || m.tipo === 'COMPRA PENDIENTE';
-        return true;
-      });
-      document.getElementById('mov-list').innerHTML = filtrados.map(m => {
-        const isPend = m.tipo === 'DEUDA POR CANCELAR' || m.tipo === 'COMPRA PENDIENTE';
-        const isIn = m.tipo.startsWith('INGRESO');
-        return `
-          <div class="c-card border rounded-xl p-3 flex items-center justify-between gap-2 ${m.pagado ? 'opacity-50' : ''}">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded border c-input">${m.tipo}</span>
-                <span class="text-[11px] c-dim">${fmtDate(m.fecha)}</span>
-              </div>
-              <p class="text-xs font-medium ${m.pagado ? 'line-through' : ''}">${m.descripcion}</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <div class="text-right">
-                <p class="text-sm font-bold ${isIn ? 'c-accent-text' : ''}">${isIn ? '+' : '-'} ${fmtSoles(m.monto)}</p>
-                ${isPend ? `<button type="button" onclick="toggleMovPagado('${m.id}', ${m.pagado})" class="text-[10px] c-accent-text underline">${m.pagado ? 'Pendiente' : 'Listo'}</button>` : ''}
-              </div>
-              <button type="button" onclick="openEditMov('${m.id}')" title="Editar" class="c-muted text-xs px-1 hover:opacity-75">✎</button>
-              <button type="button" onclick="deleteDocItem('movimientos', '${m.id}')" class="c-dim text-xs px-1">✕</button>
-            </div>
-          </div>`;
-      }).join('') || '<p class="text-xs c-dim text-center py-6">Sin movimientos en este filtro.</p>';
+    // ==================== LISTA UNIFICADA DE FINANZAS (Con colores exactos) ====================
+    function getMovBadgeClass(tipo, isPaid) {
+      // Tarjetas (IO, BCP, RIPLEY) y Compra pendiente -> en blanco/neutro por ahora
+      if (tipo.includes('IO') || tipo.includes('BCP') || tipo.includes('RIPLEY') || tipo === 'COMPRA PENDIENTE') {
+        return 'mov-badge-neutral';
+      }
+      if (tipo === 'DEUDA POR CANCELAR') {
+        return isPaid ? 'mov-badge-deuda-pagada' : 'mov-badge-deuda';
+      }
+      if (tipo.startsWith('INGRESO')) {
+        return 'mov-badge-ingreso';
+      }
+      return 'mov-badge-salida';
     }
 
-    function renderDeudas() {
-      document.getElementById('deudas-list').innerHTML = deudas.map(d => {
+    function renderMovimientos() {
+      // Combinar movimientos directos + deudas en cuotas en una sola lista cronológica
+      const unified = [];
+
+      movimientos.forEach(m => {
+        unified.push({
+          kind: 'mov',
+          id: m.id,
+          fecha: m.fecha || '',
+          createdAt: m.createdAt || 0,
+          tipo: m.tipo,
+          descripcion: m.descripcion,
+          monto: Number(m.monto || 0),
+          pagado: !!m.pagado
+        });
+      });
+
+      deudas.forEach(d => {
         const cuotas = d.cuotas || [];
         const pagadas = cuotas.filter(c => c.pagada).length;
         const restante = cuotas.filter(c => !c.pagada).reduce((a, c) => a + Number(c.monto || 0), 0);
-        const pct = cuotas.length ? Math.round((pagadas / cuotas.length) * 100) : 0;
         const prox = cuotas.find(c => !c.pagada);
+        const allPaid = cuotas.length > 0 && pagadas === cuotas.length;
+        unified.push({
+          kind: 'deuda_cuotas',
+          id: d.id,
+          fecha: prox ? prox.fecha : (cuotas[0]?.fecha || ''),
+          createdAt: d.createdAt || 0,
+          tipo: 'DEUDA POR CANCELAR',
+          descripcion: d.nombre,
+          monto: restante,
+          total: Number(d.total || 0),
+          pagadas,
+          totalCuotas: cuotas.length,
+          proxFecha: prox ? prox.fecha : null,
+          proxMonto: prox ? prox.monto : 0,
+          pagado: allPaid
+        });
+      });
+
+      // Ordenar por fecha más reciente primero
+      unified.sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.createdAt - a.createdAt));
+
+      const filtrados = unified.filter(item => {
+        if (movFilter === 'INGRESOS') return item.kind === 'mov' && item.tipo.startsWith('INGRESO');
+        if (movFilter === 'EGRESOS') return item.kind === 'mov' && (item.tipo.startsWith('EGRESO') || item.tipo.startsWith('SALIDA'));
+        if (movFilter === 'PENDIENTES') return item.kind === 'deuda_cuotas' || item.tipo === 'DEUDA POR CANCELAR' || item.tipo === 'COMPRA PENDIENTE';
+        return true;
+      });
+
+      document.getElementById('mov-list').innerHTML = filtrados.map(item => {
+        const badgeCls = getMovBadgeClass(item.tipo, item.pagado);
+
+        if (item.kind === 'deuda_cuotas') {
+          const pct = item.totalCuotas ? Math.round((item.pagadas / item.totalCuotas) * 100) : 0;
+          return `
+            <div onclick="openDeudaModal('${item.id}')" class="c-card border rounded-xl p-3 space-y-2 cursor-pointer hover:opacity-95 transition ${item.pagado ? 'opacity-65' : ''}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${badgeCls}">DEUDA POR CANCELAR · ${item.pagadas}/${item.totalCuotas}</span>
+                    <span class="text-[11px] c-dim">${item.proxFecha ? 'Próx: ' + fmtDate(item.proxFecha) : 'Completada'}</span>
+                  </div>
+                  <p class="text-xs font-bold ${item.pagado ? 'line-through c-muted' : ''}">${item.descripcion}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-sm font-bold ${item.pagado ? 'c-muted' : 'text-amber-400'}">${item.pagado ? 'PAGADA' : 'Resta: ' + fmtSoles(item.monto)}</p>
+                  <span class="text-[10px] c-accent-text font-medium">Ver cuotas →</span>
+                </div>
+              </div>
+              <div class="w-full c-input h-1.5 rounded-full overflow-hidden">
+                <div class="${item.pagado ? 'bg-amber-800/60' : 'bg-amber-500'} h-full" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }
+
+        const isPend = item.tipo === 'DEUDA POR CANCELAR' || item.tipo === 'COMPRA PENDIENTE';
+        const isIn = item.tipo.startsWith('INGRESO');
+        const isSal = item.tipo === 'EGRESO INMEDIATO' || item.tipo.startsWith('SALIDA');
+        let amountCls = '';
+        if (isIn) amountCls = 'text-emerald-400';
+        else if (isSal) amountCls = 'text-rose-400';
+        else if (item.tipo === 'DEUDA POR CANCELAR') amountCls = item.pagado ? 'c-dim' : 'text-amber-400';
+
         return `
-          <div onclick="openDeudaModal('${d.id}')" class="c-card border rounded-2xl p-4 space-y-2.5 cursor-pointer hover:opacity-95 transition">
-            <div class="flex justify-between items-start">
-              <div><h3 class="text-sm font-bold">${d.nombre}</h3><p class="text-[11px] c-muted">${pagadas}/${cuotas.length} cuotas (${pct}%)</p></div>
-              <div class="text-right"><p class="text-sm font-bold text-rose-500">Resta: ${fmtSoles(restante)}</p><p class="text-[10px] c-dim">Total: ${fmtSoles(d.total)}</p></div>
+          <div class="c-card border rounded-xl p-3 flex items-center justify-between gap-2 ${item.pagado ? 'opacity-65' : ''}">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border transition ${badgeCls}">${item.tipo}</span>
+                <span class="text-[11px] c-dim">${fmtDate(item.fecha)}</span>
+              </div>
+              <p class="text-xs font-medium ${item.pagado ? 'line-through c-muted' : ''}">${item.descripcion}</p>
             </div>
-            <div class="w-full c-input h-2 rounded-full overflow-hidden"><div class="c-accent-bg h-full" style="width:${pct}%"></div></div>
-            <div class="flex justify-between items-center text-[11px]">
-              <span class="c-muted">${prox ? `Próxima: ${fmtDate(prox.fecha)} (${fmtSoles(prox.monto)})` : '¡Completada!'}</span>
-              <span class="c-accent-text font-medium">Ver / editar cuotas →</span>
+            <div class="flex items-center gap-1.5">
+              <div class="text-right">
+                <p class="text-sm font-bold ${amountCls}">${isIn ? '+' : '-'} ${fmtSoles(item.monto)}</p>
+                ${isPend ? `<button type="button" onclick="toggleMovPagado('${item.id}', ${item.pagado})" class="text-[10px] font-semibold ${item.pagado ? 'c-muted underline' : 'text-amber-400 underline'}">${item.pagado ? 'Pagada (desmarcar)' : 'Marcar pagada'}</button>` : ''}
+              </div>
+              <button type="button" onclick="openEditMov('${item.id}')" title="Editar" class="c-muted text-xs px-1 hover:opacity-75">✎</button>
+              <button type="button" onclick="deleteDocItem('movimientos', '${item.id}')" class="c-dim text-xs px-1">✕</button>
             </div>
           </div>`;
-      }).join('') || '<p class="text-xs c-dim text-center py-8">No tienes deudas registradas.</p>';
+      }).join('') || '<p class="text-xs c-dim text-center py-6">Sin registros en este filtro.</p>';
     }
 
     function renderDeudaModal() {
@@ -2250,7 +2366,7 @@
             <div class="flex items-center gap-2">
               <input type="checkbox" ${c.pagada ? 'checked' : ''} onchange="toggleCuota('${d.id}', ${idx})" class="w-4 h-4 cursor-pointer" />
               <div>
-                <p class="text-[11px] font-bold ${c.pagada ? 'line-through c-accent-text' : ''}">Cuota #${c.numero}</p>
+                <p class="text-[11px] font-bold ${c.pagada ? 'line-through c-muted' : ''}">Cuota #${c.numero}</p>
                 <p class="text-[10px] ${!c.pagada && diff < 0 ? 'text-rose-500' : 'c-muted'}">${st}</p>
               </div>
             </div>
@@ -2287,10 +2403,9 @@
 
       const listCursos = active.cursos || [];
 
-      // Pane Notas (30% Parcial / 40% Trabajo / 30% Final)
       document.getElementById('ciclo-pane-notas').innerHTML = listCursos.map(c => {
         const { nota, hasAny } = calcNotaCurso(c);
-        const passed = hasAny && nota >= 10.5;
+        const passed = hasAny && nota >= 11;
         return `
           <div class="c-card border rounded-2xl p-3.5 space-y-3">
             <div class="flex justify-between items-start gap-2">
@@ -2299,7 +2414,7 @@
                 <p class="text-[11px] c-muted">${c.cred} créditos · ${c.hasPractico ? 'Teórico + Práctico' : 'Solo Teórico'}</p>
               </div>
               <div class="flex items-center gap-1.5">
-                <span class="text-base font-bold ${!hasAny ? 'c-dim' : (passed ? 'c-accent-text' : 'text-rose-500')}">${hasAny ? fmtNum(nota) : '--'}</span>
+                <span class="text-base font-bold ${!hasAny ? 'c-dim' : (passed ? 'c-accent-text' : 'text-rose-500')}">${hasAny ? nota : '--'}</span>
                 <button type="button" onclick="deleteCursoFromCiclo('${c.uid}')" class="c-dim text-xs px-1">✕</button>
               </div>
             </div>
@@ -2321,7 +2436,6 @@
           </div>`;
       }).join('') || '<div class="col-span-full c-card border rounded-2xl p-6 text-center text-xs c-dim">Ciclo vacío. Toca "+ Curso" arriba para agregar tus materias de la malla.</div>';
 
-      // Pane Asistencias (1 tarjeta si Solo Teórico, 2 tarjetas independientes si Teórico + Práctico)
       let asistHtml = '';
       listCursos.forEach(c => {
         const tipos = c.hasPractico ? ['teorico', 'practico'] : ['teorico'];

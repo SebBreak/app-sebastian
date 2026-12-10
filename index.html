@@ -217,6 +217,52 @@
     .malla-dimmed { opacity: 0.28; }
     .malla-selected { transform: scale(1.03); box-shadow: 0 0 0 2px var(--accent); z-index: 5; }
 
+    /* ==================== FONDO DE PANTALLA PERSONALIZADO & FLORES HAWAIANAS ==================== */
+    body.has-wallpaper {
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    body.has-wallpaper::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--wp-overlay, rgba(9, 9, 11, 0.72));
+      z-index: -1;
+      pointer-events: none;
+    }
+    body.theme-pastel.has-wallpaper::before {
+      background: rgba(255, 241, 242, 0.72);
+    }
+
+    /* Flores hawaianas (hibisco) sutiles para Dionila / tema pastel cuando no hay foto */
+    body.theme-pastel:not(.has-wallpaper) {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' opacity='0.14'%3E%3Cg transform='translate(32,32) rotate(-12)'%3E%3Ccircle cx='0' cy='-14' r='11' fill='%23fb7185'/%3E%3Ccircle cx='13' cy='-4' r='11' fill='%23f43f5e'/%3E%3Ccircle cx='8' cy='11' r='11' fill='%23fb7185'/%3E%3Ccircle cx='-8' cy='11' r='11' fill='%23f43f5e'/%3E%3Ccircle cx='-13' cy='-4' r='11' fill='%23fb7185'/%3E%3Ccircle cx='0' cy='0' r='5' fill='%23fde047'/%3E%3Cpath d='M0 0 L8 -10' stroke='%23facc15' stroke-width='2' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(120,115) rotate(20) scale(0.85)'%3E%3Ccircle cx='0' cy='-14' r='11' fill='%23f472b6'/%3E%3Ccircle cx='13' cy='-4' r='11' fill='%23fb7185'/%3E%3Ccircle cx='8' cy='11' r='11' fill='%23f472b6'/%3E%3Ccircle cx='-8' cy='11' r='11' fill='%23fb7185'/%3E%3Ccircle cx='-13' cy='-4' r='11' fill='%23f472b6'/%3E%3Ccircle cx='0' cy='0' r='5' fill='%23fde047'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    /* Categorías de trabajo para Dionila */
+    .dio-wong-card {
+      background-color: #e0f2fe !important;
+      border-color: #7dd3fc !important;
+      color: #0369a1 !important;
+    }
+    .dio-pv-card {
+      background-color: #fef9c3 !important;
+      border-color: #fde047 !important;
+      color: #854d0e !important;
+    }
+    body:not(.theme-pastel) .dio-wong-card {
+      background-color: rgba(56, 189, 248, 0.16) !important;
+      border-color: rgba(125, 211, 252, 0.5) !important;
+      color: #bae6fd !important;
+    }
+    body:not(.theme-pastel) .dio-pv-card {
+      background-color: rgba(250, 204, 21, 0.16) !important;
+      border-color: rgba(253, 224, 71, 0.5) !important;
+      color: #fef08a !important;
+    }
+
     /* Scrollbar sutil */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -281,6 +327,7 @@
         </div>
         <div class="flex items-center gap-1.5">
           <span id="header-date" class="text-[11px] c-muted c-card px-2.5 py-1 rounded-full border">--/--/----</span>
+          <button type="button" onclick="openWallpaperModal()" title="Fondo de pantalla" class="c-card border px-2 py-1 rounded-full text-xs">🖼️</button>
           <button type="button" onclick="toggleUserTheme()" title="Cambiar tema" class="c-card border px-2 py-1 rounded-full text-xs">🎨</button>
           <button type="button" onclick="logoutUser()" title="Cerrar sesión" class="c-card border px-2.5 py-1 rounded-full text-[11px] font-bold text-rose-500">Salir</button>
         </div>
@@ -288,10 +335,10 @@
 
       <!-- 4 Pestañas Principales -->
       <nav class="max-w-7xl mx-auto grid grid-cols-4 gap-1.5 px-3 pb-2.5">
-        <button type="button" onclick="switchTab('resumen')" id="nav-resumen" class="py-2 rounded-xl text-xs font-bold c-accent-bg">Resumen</button>
-        <button type="button" onclick="switchTab('uni')" id="nav-uni" class="py-2 rounded-xl text-xs font-bold c-nav-inactive">UARM</button>
-        <button type="button" onclick="switchTab('trabajo')" id="nav-trabajo" class="py-2 rounded-xl text-xs font-bold c-nav-inactive">Trabajo</button>
-        <button type="button" onclick="switchTab('finanzas')" id="nav-finanzas" class="py-2 rounded-xl text-xs font-bold c-nav-inactive">Finanzas</button>
+        <button type="button" onclick="switchTab('resumen')" id="nav-resumen" class="py-2 rounded-xl text-xs font-bold uppercase c-accent-bg">RESUMEN</button>
+        <button type="button" onclick="switchTab('uni')" id="nav-uni" class="py-2 rounded-xl text-xs font-bold uppercase c-nav-inactive">UARM</button>
+        <button type="button" onclick="switchTab('trabajo')" id="nav-trabajo" class="py-2 rounded-xl text-xs font-bold uppercase c-nav-inactive">TRABAJO</button>
+        <button type="button" onclick="switchTab('finanzas')" id="nav-finanzas" class="py-2 rounded-xl text-xs font-bold uppercase c-nav-inactive">FINANZAS</button>
       </nav>
     </header>
 
@@ -345,11 +392,11 @@
                 <span class="c-muted text-xs">Efectivo</span>
                 <span id="acc-inmediato" class="font-semibold">S/ 0,00</span>
               </div>
-              <div class="c-input border rounded-xl p-3 flex justify-between items-center">
+              <div id="res-acc-bcp-box" class="c-input border rounded-xl p-3 flex justify-between items-center">
                 <span class="text-blue-500 text-xs font-medium">BCP</span>
                 <span id="acc-bcp" class="font-semibold">S/ 0,00</span>
               </div>
-              <div class="c-input border rounded-xl p-3 flex justify-between items-center">
+              <div id="res-acc-io-box" class="c-input border rounded-xl p-3 flex justify-between items-center">
                 <span class="text-cyan-500 text-xs font-medium">iO</span>
                 <span id="acc-io" class="font-semibold">S/ 0,00</span>
               </div>
@@ -487,7 +534,7 @@
 
             <div>
               <label class="block text-[11px] c-muted mb-1.5">Lugar</label>
-              <div class="grid grid-cols-4 gap-1.5 mb-2">
+              <div id="work-lugar-suggestions" class="grid grid-cols-4 gap-1.5 mb-2">
                 <button type="button" onclick="setLugar('PV SUCRE')" class="c-input border py-1.5 rounded-lg text-[11px] font-medium">PV SUCRE</button>
                 <button type="button" onclick="setLugar('PV SAN MIGUEL')" class="c-input border py-1.5 rounded-lg text-[11px] font-medium">SAN MIGUEL</button>
                 <button type="button" onclick="setLugar('MAKRO CALLAO')" class="c-input border py-1.5 rounded-lg text-[11px] font-medium">MAKRO</button>
@@ -531,6 +578,11 @@
           </form>
 
           <div class="lg:col-span-7 space-y-4">
+            <div id="work-by-place-card" class="hidden c-card border rounded-2xl p-4 space-y-3">
+              <h3 class="text-xs font-semibold uppercase tracking-wider c-muted">Pagos por Lugar de Trabajo</h3>
+              <div id="work-by-place-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+
             <div class="c-card border rounded-2xl p-4 space-y-3">
               <h3 class="text-xs font-semibold uppercase tracking-wider c-muted">Agrupado por Fecha de Pago</h3>
               <div id="work-grouped-list" class="space-y-2"></div>
@@ -559,20 +611,16 @@
               <span id="fin-sum-disp" class="text-sm font-bold c-accent-text">S/ 0,00</span>
             </div>
           </div>
-          <div class="grid grid-cols-4 gap-1.5 text-center">
-            <div class="c-input border rounded-lg py-1.5 px-1">
-              <p class="text-[9px] c-muted uppercase">Cash</p>
-              <p id="fin-acc-inm" class="text-[11px] font-bold mt-0.5">S/ 0</p>
-            </div>
-            <div class="c-input border rounded-lg py-1.5 px-1">
+          <div id="fin-cards-grid" class="grid grid-cols-3 gap-1.5 text-center">
+            <div id="fin-card-bcp" class="c-input border rounded-lg py-1.5 px-1">
               <p class="text-[9px] text-blue-400 uppercase font-semibold">BCP</p>
               <p id="fin-acc-bcp" class="text-[11px] font-bold mt-0.5">S/ 0</p>
             </div>
-            <div class="c-input border rounded-lg py-1.5 px-1">
+            <div id="fin-card-io" class="c-input border rounded-lg py-1.5 px-1">
               <p class="text-[9px] text-cyan-400 uppercase font-semibold">iO</p>
               <p id="fin-acc-io" class="text-[11px] font-bold mt-0.5">S/ 0</p>
             </div>
-            <div class="c-input border rounded-lg py-1.5 px-1">
+            <div id="fin-card-rip" class="c-input border rounded-lg py-1.5 px-1">
               <p class="text-[9px] text-fuchsia-400 uppercase font-semibold">Ripley</p>
               <p id="fin-acc-rip" class="text-[11px] font-bold mt-0.5">S/ 0</p>
             </div>
@@ -611,6 +659,22 @@
 
   <!-- ==================== MODALES ==================== -->
 
+  <!-- MODAL FONDO DE PANTALLA -->
+  <div id="modal-wallpaper" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="c-card border w-full max-w-sm rounded-2xl p-4 space-y-3.5">
+      <div class="flex justify-between items-center pb-1 border-b border-zinc-500/20">
+        <h3 class="text-sm font-bold">Fondo de Pantalla</h3>
+        <button type="button" onclick="closeModal('modal-wallpaper')" class="c-muted text-lg px-1">✕</button>
+      </div>
+      <p class="text-xs c-muted">Elige una imagen de tu galería para usarla como fondo en este dispositivo. Si lo quitas, vuelve al fondo original (con flores hawaianas en el tema pastel).</p>
+      <input type="file" id="wp-file-input" accept="image/*" onchange="handleWallpaperUpload(event)" class="w-full text-xs c-input border rounded-xl p-2 cursor-pointer" />
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="clearWallpaper()" class="flex-1 c-input border py-2 rounded-xl text-xs font-bold text-rose-500">Quitar fondo</button>
+        <button type="button" onclick="closeModal('modal-wallpaper')" class="flex-1 c-btn-primary py-2 rounded-xl text-xs font-bold">Listo</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL AGREGAR MOVIMIENTO / DEUDA -->
   <div id="modal-add-mov" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <form id="form-movimiento" class="c-card border w-full max-w-md rounded-2xl p-4 max-h-[90vh] overflow-y-auto space-y-3.5">
@@ -639,7 +703,7 @@
       <div id="deuda-mode-switch-box" class="hidden space-y-1.5 pt-0.5">
         <label class="block text-[11px] text-amber-400 font-semibold">Modalidad de Deuda</label>
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl border c-input">
-          <button type="button" id="dm-directo" onclick="setDeudaModalidad('directo')" class="py-1.5 rounded-lg text-xs font-bold c-accent-bg">Directo (1 pago)</button>
+          <button type="button" id="dm-directo" onclick="setDeudaModalidad('directo')" class="py-1.5 rounded-lg text-xs font-bold c-accent-bg">Directo</button>
           <button type="button" id="dm-cuotas" onclick="setDeudaModalidad('cuotas')" class="py-1.5 rounded-lg text-xs font-bold c-muted">En Cuotas</button>
         </div>
       </div>
@@ -1113,6 +1177,120 @@
     var selectedRegTheme = 'dark';
     var currentTheme = 'dark';
 
+    function loadSavedWallpaper(username) {
+      const key = 'control_wp_' + (username || 'default');
+      const dataUrl = localStorage.getItem(key);
+      if (dataUrl) {
+        document.body.style.backgroundImage = `url(${dataUrl})`;
+        document.body.classList.add('has-wallpaper');
+      } else {
+        document.body.style.backgroundImage = '';
+        document.body.classList.remove('has-wallpaper');
+      }
+    }
+
+    function openWallpaperModal() {
+      document.getElementById('wp-file-input').value = '';
+      document.getElementById('modal-wallpaper').classList.remove('hidden');
+    }
+
+    function handleWallpaperUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          // Comprimir a máx 1280px para que guarde rápido en localStorage
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.78);
+          const u = window._activeUsername || 'default';
+          try {
+            localStorage.setItem('control_wp_' + u, compressed);
+            loadSavedWallpaper(u);
+            closeModal('modal-wallpaper');
+          } catch (err) {
+            alert('La imagen es muy pesada para guardar en el navegador.');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearWallpaper() {
+      const u = window._activeUsername || 'default';
+      localStorage.removeItem('control_wp_' + u);
+      loadSavedWallpaper(u);
+      closeModal('modal-wallpaper');
+    }
+
+    function applyUserSpecificUI(username) {
+      window._activeUsername = username;
+      const isDio = username === 'dionila';
+      loadSavedWallpaper(username);
+
+      // 1. Tarjetas: para dionila solo Ripley (ocultar BCP e iO en Finanzas y Resumen)
+      const finBcp = document.getElementById('fin-card-bcp');
+      const finIo = document.getElementById('fin-card-io');
+      const finGrid = document.getElementById('fin-cards-grid');
+      if (finBcp) finBcp.classList.toggle('hidden', isDio);
+      if (finIo) finIo.classList.toggle('hidden', isDio);
+      if (finGrid) finGrid.className = isDio ? 'grid grid-cols-1 gap-1.5 text-center' : 'grid grid-cols-3 gap-1.5 text-center';
+
+      const resBcp = document.getElementById('res-acc-bcp-box');
+      const resIo = document.getElementById('res-acc-io-box');
+      if (resBcp) resBcp.classList.toggle('hidden', isDio);
+      if (resIo) resIo.classList.toggle('hidden', isDio);
+
+      // 2. Opciones de movimiento (quitar BCP e iO para dionila en #m-tipo y #em-tipo)
+      const allOpts = [
+        'INGRESO INMEDIATO', 'EGRESO INMEDIATO', 'DEUDA POR CANCELAR',
+        'INGRESO IO', 'SALIDA IO', 'INGRESO BCP', 'SALIDA BCP',
+        'INGRESO RIPLEY', 'SALIDA RIPLEY', 'COMPRA PENDIENTE'
+      ];
+      const opts = isDio ? allOpts.filter(o => !o.includes('BCP') && !o.includes('IO')) : allOpts;
+      ['m-tipo', 'em-tipo'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+        if (opts.includes(prev)) sel.value = prev;
+      });
+
+      // 3. Sugerencias de lugar de trabajo
+      const sugBox = document.getElementById('work-lugar-suggestions');
+      if (sugBox) {
+        if (isDio) {
+          sugBox.className = 'grid grid-cols-2 gap-1.5 mb-2';
+          sugBox.innerHTML = `
+            <button type="button" onclick="setLugar('WONG NIVEA')" class="dio-wong-card border py-2 rounded-lg text-xs font-bold">WONG NIVEA</button>
+            <button type="button" onclick="setLugar('PV SAN MIGUEL')" class="dio-pv-card border py-2 rounded-lg text-xs font-bold">PV SAN MIGUEL</button>
+          `;
+        } else {
+          sugBox.className = 'grid grid-cols-4 gap-1.5 mb-2';
+          sugBox.innerHTML = `
+            <button type="button" onclick="setLugar('PV SUCRE')" class="c-input border py-1.5 rounded-lg text-[11px] font-medium">PV SUCRE</button>
+            <button type="button" onclick="setLugar('PV SAN MIGUEL')" class="c-input border py-1.5 rounded-lg text-[11px] font-medium">SAN MIGUEL</button>
+            <button type="button" onclick="setLugar('MAKRO CALLAO')" class="c-input border py-1.5 rounded-lg text-[11px] font-medium">MAKRO</button>
+            <button type="button" onclick="setLugar('WONG')" class="c-input border py-1.5 rounded-lg text-[11px] font-medium">WONG</button>
+          `;
+        }
+      }
+
+      // 4. Mostrar tarjeta de "Pagos por Lugar" para dionila
+      const placeCard = document.getElementById('work-by-place-card');
+      if (placeCard) placeCard.classList.toggle('hidden', !isDio);
+    }
+
     function applyTheme(theme) {
       currentTheme = theme === 'pastel' ? 'pastel' : 'dark';
       document.body.classList.toggle('theme-pastel', currentTheme === 'pastel');
@@ -1195,8 +1373,8 @@
       ['resumen', 'uni', 'trabajo', 'finanzas'].forEach(function(t) {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('nav-' + t).className = (t === tab)
-          ? 'py-2 rounded-xl text-xs font-bold c-accent-bg'
-          : 'py-2 rounded-xl text-xs font-bold c-nav-inactive';
+          ? 'py-2 rounded-xl text-xs font-bold uppercase c-accent-bg'
+          : 'py-2 rounded-xl text-xs font-bold uppercase c-nav-inactive';
       });
       if (tab === 'uni' && window.onUniTabShown) window.onUniTabShown();
       window.scrollTo(0, 0);
@@ -1335,6 +1513,7 @@
       currentUid = user.uid;
       currentUsername = (user.email || 'usuario').split('@')[0].toLowerCase();
       document.getElementById('app-title').textContent = 'Control ' + currentUsername.charAt(0).toUpperCase() + currentUsername.slice(1);
+      applyUserSpecificUI(currentUsername);
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       switchTab('resumen');
@@ -2227,7 +2406,6 @@
       document.getElementById('acc-ripley').textContent = fmtSoles(accRipley);
       document.getElementById('fin-sum-debo').textContent = fmtSoles(deudaTotal);
       document.getElementById('fin-sum-disp').textContent = fmtSoles(dispTotal);
-      document.getElementById('fin-acc-inm').textContent = fmtSoles(accInm);
       document.getElementById('fin-acc-bcp').textContent = fmtSoles(accBcp);
       document.getElementById('fin-acc-io').textContent = fmtSoles(accIo);
       document.getElementById('fin-acc-rip').textContent = fmtSoles(accRipley);
@@ -2263,6 +2441,36 @@
       document.getElementById('resumen-pagos-tabla').innerHTML = htmlGrupos;
       document.getElementById('work-grouped-list').innerHTML = htmlGrupos;
 
+      // Agrupado por lugar de trabajo para dionila (Wong Nivea celeste cute, PV amarillo)
+      if (currentUsername === 'dionila') {
+        const porLugar = {};
+        turnos.forEach(t => {
+          const lug = (t.lugar || 'OTRO').toUpperCase();
+          if (!porLugar[lug]) porLugar[lug] = { porCobrar: 0, cobrado: 0 };
+          if (t.estado === 'COBRADO') porLugar[lug].cobrado += t.total; else porLugar[lug].porCobrar += t.total;
+        });
+        const placeEl = document.getElementById('work-by-place-list');
+        if (placeEl) {
+          placeEl.innerHTML = Object.keys(porLugar).sort().map(lug => {
+            const g = porLugar[lug];
+            let cls = 'c-input border';
+            if (lug.includes('WONG')) cls = 'dio-wong-card border';
+            else if (lug.includes('PV')) cls = 'dio-pv-card border';
+            return `
+              <div class="${cls} rounded-xl p-3 space-y-1 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold">${lug}</span>
+                  <span class="font-bold">${fmtSoles(g.porCobrar + g.cobrado)}</span>
+                </div>
+                <div class="flex justify-between text-[11px] opacity-85">
+                  <span>Por cobrar: <strong>${fmtSoles(g.porCobrar)}</strong></span>
+                  <span>Cobrado: <strong>${fmtSoles(g.cobrado)}</strong></span>
+                </div>
+              </div>`;
+          }).join('') || '<p class="text-xs c-dim col-span-full">Sin turnos registrados aún.</p>';
+        }
+      }
+
       document.getElementById('work-list').innerHTML = turnos.map(t => {
         const isCob = t.estado === 'COBRADO';
         return `
@@ -2271,7 +2479,7 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-bold">${fmtDate(t.fecha)}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded c-input border">${t.dia}</span>
-                <span class="text-xs font-semibold c-accent-text">${t.lugar}</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-lg ${currentUsername === 'dionila' ? (t.lugar.includes('WONG') ? 'dio-wong-card border' : (t.lugar.includes('PV') ? 'dio-pv-card border' : 'c-accent-text')) : 'c-accent-text'}">${t.lugar}</span>
               </div>
               <p class="text-[11px] c-muted">${t.inicio} - ${t.fin} · ${fmtSoles(t.tarifa)}/h · Pago: ${fmtDate(t.fechaPago)}</p>
             </div>

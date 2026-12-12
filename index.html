@@ -263,6 +263,34 @@
       color: #fef08a !important;
     }
 
+    /* ==================== TREEMAP DE DEUDAS (Estilo WizTree) ==================== */
+    .tm-tile {
+      position: absolute;
+      box-sizing: border-box;
+      border: 1px solid rgba(0, 0, 0, 0.55);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s;
+      background-image: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.04) 48%, rgba(0,0,0,0.38) 100%);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+      color: #ffffff;
+    }
+    .tm-tile:hover {
+      filter: brightness(1.12);
+      z-index: 10;
+    }
+    body.theme-pastel .tm-tile {
+      border-color: rgba(255, 255, 255, 0.75);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    }
+
     /* Scrollbar sutil */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -622,6 +650,15 @@
               <p id="fin-acc-rip" class="text-[11px] font-bold mt-0.5">S/ 0</p>
             </div>
           </div>
+        </div>
+
+        <!-- Gráfica Treemap de Deudas (Estilo WizTree) -->
+        <div id="fin-treemap-card" class="hidden c-card border rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider c-muted">Mapa de Deudas</span>
+            <span id="fin-treemap-count" class="text-[10px] c-dim">0 deudas</span>
+          </div>
+          <div id="fin-treemap-box" class="relative w-full h-44 sm:h-56 rounded-xl overflow-hidden c-input border"></div>
         </div>
 
         <!-- Botón central para abrir el formulario de registro -->
@@ -1374,6 +1411,7 @@
           : 'py-2 rounded-xl text-xs font-bold uppercase c-nav-inactive';
       });
       if (tab === 'uni' && window.onUniTabShown) window.onUniTabShown();
+      if (tab === 'finanzas' && window.renderDebtTreemap) setTimeout(() => window.renderDebtTreemap(), 40);
       window.scrollTo(0, 0);
     }
 
@@ -2464,6 +2502,7 @@
     };
     window.addEventListener('resize', () => {
       if (!document.getElementById('uarm-view-malla').classList.contains('hidden')) window.renderMalla();
+      if (!document.getElementById('tab-finanzas').classList.contains('hidden') && window.renderDebtTreemap) window.renderDebtTreemap();
     });
 
     // ==================== RENDER GENERAL ====================
@@ -2629,6 +2668,94 @@
       return `Faltan ${diff} ${diff === 1 ? 'día' : 'días'}`;
     }
 
+    // ==================== TREEMAP DE DEUDAS (Algoritmo Squarified) ====================
+    function layoutTreemap(items, x, y, w, h) {
+      const rects = [];
+      const total = items.reduce((a, b) => a + b.value, 0);
+      if (total <= 0 || w <= 0 || h <= 0) return rects;
+
+      const sorted = [...items].sort((a, b) => b.value - a.value);
+
+      function split(list, rx, ry, rw, rh) {
+        if (!list.length) return;
+        if (list.length === 1) {
+          rects.push({ ...list[0], x: rx, y: ry, w: rw, h: rh });
+          return;
+        }
+        const sum = list.reduce((a, b) => a + b.value, 0);
+        const half = sum / 2;
+        let acc = 0, splitIdx = 1;
+        for (let i = 0; i < list.length - 1; i++) {
+          acc += list[i].value;
+          splitIdx = i + 1;
+          if (acc >= half) break;
+        }
+        const left = list.slice(0, splitIdx);
+        const right = list.slice(splitIdx);
+        const leftSum = left.reduce((a, b) => a + b.value, 0);
+        const ratio = leftSum / sum;
+
+        if (rw >= rh) {
+          const lw = rw * ratio;
+          split(left, rx, ry, lw, rh);
+          split(right, rx + lw, ry, rw - lw, rh);
+        } else {
+          const lh = rh * ratio;
+          split(left, rx, ry, rw, lh);
+          split(right, rx, ry + lh, rw, rh - lh);
+        }
+      }
+
+      split(sorted, x, y, w, h);
+      return rects;
+    }
+
+    window.renderDebtTreemap = () => {
+      const card = document.getElementById('fin-treemap-card');
+      const box = document.getElementById('fin-treemap-box');
+      if (!card || !box) return;
+
+      const items = [];
+      deudas.forEach(d => {
+        const rest = (d.cuotas || []).filter(c => !c.pagada).reduce((a, c) => a + Number(c.monto || 0), 0);
+        if (rest > 0) items.push({ id: d.id, kind: 'deuda_cuotas', label: d.nombre, value: rest });
+      });
+      movimientos.forEach(m => {
+        if (m.tipo === 'DEUDA POR CANCELAR' && !m.pagado && Number(m.monto || 0) > 0) {
+          items.push({ id: m.id, kind: 'mov', label: m.descripcion, value: Number(m.monto) });
+        }
+      });
+
+      if (!items.length) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+      document.getElementById('fin-treemap-count').textContent = `${items.length} ${items.length === 1 ? 'deuda' : 'deudas'}`;
+
+      const W = box.clientWidth || 340;
+      const H = box.clientHeight || 190;
+      const rects = layoutTreemap(items, 0, 0, W, H);
+
+      const darkPalette = ['#0284c7', '#9333ea', '#d97706', '#059669', '#e11d48', '#2563eb', '#c026d3', '#ea580c', '#0d9488', '#4f46e5'];
+      const pastelPalette = ['#f43f5e', '#ec4899', '#fb7185', '#f97316', '#a855f7', '#0ea5e9', '#14b8a6', '#eab308', '#db2777', '#6366f1'];
+      const pal = currentTheme === 'pastel' ? pastelPalette : darkPalette;
+
+      box.innerHTML = rects.map((r, idx) => {
+        const col = pal[idx % pal.length];
+        const minSide = Math.min(r.w, r.h);
+        const nameSize = minSide > 95 ? '13px' : (minSide > 60 ? '11px' : '9px');
+        const amtSize = minSide > 95 ? '14px' : (minSide > 60 ? '11px' : '9px');
+        const clickAct = r.kind === 'deuda_cuotas' ? `openDeudaModal('${r.id}')` : `openEditMov('${r.id}')`;
+        return `
+          <div onclick="${clickAct}" title="${r.label}: ${fmtSoles(r.value)}" class="tm-tile" style="left:${r.x}px; top:${r.y}px; width:${r.w}px; height:${r.h}px; background-color:${col};">
+            <span class="font-bold leading-tight truncate max-w-full px-1" style="font-size:${nameSize}">${r.label}</span>
+            <span class="font-extrabold leading-tight mt-0.5" style="font-size:${amtSize}">${fmtSoles(r.value)}</span>
+          </div>`;
+      }).join('');
+    };
+
     function renderMovimientos() {
       const unified = [];
 
@@ -2745,6 +2872,7 @@
             </div>
           </div>`;
       }).join('') || '<p class="text-xs c-dim text-center py-6">Sin registros en este filtro.</p>';
+      if (window.renderDebtTreemap) window.renderDebtTreemap();
     }
 
     function renderDeudaModal() {

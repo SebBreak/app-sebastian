@@ -291,6 +291,22 @@
       text-shadow: 0 1px 2px rgba(0,0,0,0.45);
     }
 
+    /* ==================== HORARIOS UARM ==================== */
+    .hor-clash {
+      background-color: rgba(225, 29, 72, 0.35) !important;
+      border-color: #f43f5e !important;
+      color: #ffe4e6 !important;
+      box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.6);
+    }
+    body.theme-pastel .hor-clash {
+      background-color: #fecdd3 !important;
+      border-color: #e11d48 !important;
+      color: #881337 !important;
+    }
+    .hor-intercalado {
+      border-style: dashed !important;
+    }
+
     /* Scrollbar sutil */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -450,9 +466,10 @@
       <!-- ==================== PESTAÑA 2: UARM ==================== -->
       <section id="tab-uni" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="grid grid-cols-2 gap-1.5 c-card p-1 rounded-xl border w-full sm:w-80">
+          <div class="grid grid-cols-3 gap-1.5 c-card p-1 rounded-xl border w-full sm:w-[400px]">
             <button type="button" onclick="switchUarmView('ciclos')" id="uarm-btn-ciclos" class="py-1.5 rounded-lg text-xs font-bold c-accent-bg">Mis Ciclos</button>
-            <button type="button" onclick="switchUarmView('malla')" id="uarm-btn-malla" class="py-1.5 rounded-lg text-xs font-bold c-muted">Malla Curricular</button>
+            <button type="button" onclick="switchUarmView('malla')" id="uarm-btn-malla" class="py-1.5 rounded-lg text-xs font-bold c-muted">Malla</button>
+            <button type="button" onclick="switchUarmView('horarios')" id="uarm-btn-horarios" class="py-1.5 rounded-lg text-xs font-bold c-muted">Horarios</button>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <span id="uarm-carrera-pill" class="c-card border px-3 py-1.5 rounded-xl font-semibold">Acumulado: <strong id="uarm-prom-global" class="c-accent-text">--</strong> (<span id="uarm-cred-global">0</span> cr.)</span>
@@ -533,6 +550,56 @@
               <span id="malla-progress-summary" class="text-[11px] c-muted">0 cursos aprobados</span>
             </div>
             <div id="malla-ciclos-legend" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- ===== VISTA C: HORARIOS SEMANALES (L-D, 07:00 - 22:30) ===== -->
+        <div id="uarm-view-horarios" class="hidden space-y-3">
+          <!-- Barra de ciclos sincronizada -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+              <div id="horarios-ciclos-bar" class="flex items-center gap-1.5"></div>
+              <button type="button" onclick="openNewCicloModal()" class="c-card border border-dashed px-3 py-1.5 rounded-xl text-xs font-bold c-accent-text whitespace-nowrap hover:opacity-80">
+                + Nuevo Ciclo
+              </button>
+            </div>
+            <button type="button" id="btn-add-horario" onclick="openHorarioModal()" class="c-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">
+              + Agregar al Horario
+            </button>
+          </div>
+
+          <div id="horarios-empty" class="hidden c-card border rounded-2xl p-8 text-center space-y-3">
+            <p class="text-sm font-bold">Crea un ciclo primero</p>
+            <p class="text-xs c-muted">Para armar tu horario semanal, crea o selecciona un ciclo arriba.</p>
+            <button type="button" onclick="openNewCicloModal()" class="c-btn-primary px-4 py-2 rounded-xl text-xs font-bold">+ Crear ciclo</button>
+          </div>
+
+          <div id="horarios-board-wrap" class="hidden space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] c-muted px-1">
+              <div class="flex items-center gap-3">
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border hor-clash inline-block"></i> Cruce de horario</span>
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border border-dashed border-current inline-block"></i> Intercalado (1 sem sí / 1 no)</span>
+              </div>
+              <span id="horarios-clash-alert" class="hidden text-rose-400 font-bold">⚠ Hay cruces detectados</span>
+            </div>
+
+            <div class="c-card border rounded-2xl p-2 overflow-x-auto">
+              <table class="w-full min-w-[780px] border-collapse table-fixed text-xs">
+                <thead>
+                  <tr class="text-[11px] uppercase tracking-wider c-muted border-b border-zinc-500/20">
+                    <th class="w-24 py-2 px-1 text-center font-bold">Hora</th>
+                    <th class="py-2 px-1 text-center font-bold">Lun</th>
+                    <th class="py-2 px-1 text-center font-bold">Mar</th>
+                    <th class="py-2 px-1 text-center font-bold">Mié</th>
+                    <th class="py-2 px-1 text-center font-bold">Jue</th>
+                    <th class="py-2 px-1 text-center font-bold">Vie</th>
+                    <th class="py-2 px-1 text-center font-bold">Sáb</th>
+                    <th class="py-2 px-1 text-center font-bold">Dom</th>
+                  </tr>
+                </thead>
+                <tbody id="horarios-tbody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -692,6 +759,54 @@
   </div>
 
   <!-- ==================== MODALES ==================== -->
+
+  <!-- MODAL AGREGAR / EDITAR CURSO EN HORARIO -->
+  <div id="modal-horario" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <form id="form-horario" class="c-card border w-full max-w-lg rounded-2xl p-4 max-h-[90vh] overflow-y-auto space-y-3.5">
+      <div class="flex justify-between items-center pb-1 border-b border-zinc-500/20">
+        <h3 id="mh-title" class="text-sm font-bold">Agregar Curso al Horario</h3>
+        <button type="button" onclick="closeModal('modal-horario')" class="c-muted text-lg px-1">✕</button>
+      </div>
+      <input type="hidden" id="mh-id" />
+
+      <div>
+        <label class="block text-[11px] c-muted mb-1">Curso (Malla ordenada alfabéticamente)</label>
+        <select id="mh-curso" onchange="onSelectHorarioCurso()" class="w-full c-input border rounded-xl px-3 py-2 text-xs"></select>
+      </div>
+
+      <div id="mh-custom-box" class="hidden">
+        <label class="block text-[11px] c-muted mb-1">Nombre del curso</label>
+        <input type="text" id="mh-custom-name" placeholder="Ej: Electivo o Laboratorio..." class="w-full c-input border rounded-xl px-3 py-2 text-xs" />
+      </div>
+
+      <div>
+        <label class="block text-[11px] c-muted mb-1.5">Frecuencia</label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="c-input border rounded-xl p-2 flex items-center gap-2 cursor-pointer text-xs">
+            <input type="radio" name="mh-freq" value="semanal" checked />
+            <span>Todas las semanas</span>
+          </label>
+          <label class="c-input border rounded-xl p-2 flex items-center gap-2 cursor-pointer text-xs">
+            <input type="radio" name="mh-freq" value="intercalado" />
+            <span>1 semana sí / 1 no</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] c-muted font-semibold">Días y bloques horarios</label>
+          <button type="button" onclick="addHorarioSlotRow()" class="text-xs font-bold c-accent-text">+ Añadir día</button>
+        </div>
+        <div id="mh-slots-list" class="space-y-2"></div>
+      </div>
+
+      <div class="flex gap-2 pt-2 border-t border-zinc-500/20">
+        <button type="button" id="mh-delete-btn" onclick="deleteHorarioItem()" class="hidden px-3 py-2 text-xs text-rose-500 border border-rose-500/40 rounded-xl font-bold">Eliminar</button>
+        <button type="submit" class="flex-1 c-btn-primary py-2.5 rounded-xl text-xs font-bold">Guardar en Horario</button>
+      </div>
+    </form>
+  </div>
 
   <!-- MODAL FONDO DE PANTALLA -->
   <div id="modal-wallpaper" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
@@ -1427,11 +1542,14 @@
     }
 
     function switchUarmView(view) {
-      document.getElementById('uarm-view-ciclos').classList.toggle('hidden', view !== 'ciclos');
-      document.getElementById('uarm-view-malla').classList.toggle('hidden', view !== 'malla');
-      document.getElementById('uarm-btn-ciclos').className = view === 'ciclos' ? 'py-1.5 rounded-lg text-xs font-bold c-accent-bg' : 'py-1.5 rounded-lg text-xs font-bold c-muted';
-      document.getElementById('uarm-btn-malla').className = view === 'malla' ? 'py-1.5 rounded-lg text-xs font-bold c-accent-bg' : 'py-1.5 rounded-lg text-xs font-bold c-muted';
+      ['ciclos', 'malla', 'horarios'].forEach(v => {
+        document.getElementById('uarm-view-' + v).classList.toggle('hidden', v !== view);
+        document.getElementById('uarm-btn-' + v).className = (v === view)
+          ? 'py-1.5 rounded-lg text-xs font-bold c-accent-bg'
+          : 'py-1.5 rounded-lg text-xs font-bold c-muted';
+      });
       if (view === 'malla' && window.renderMalla) setTimeout(() => window.renderMalla(), 40);
+      if (view === 'horarios' && window.renderHorarios) window.renderHorarios();
     }
 
     function switchCicloSub(sub) {
@@ -1528,6 +1646,7 @@
       applyTheme(next);
       await setDoc(doc(db, 'users', currentUid, 'config', 'profile'), { theme: next }, { merge: true });
       if (!document.getElementById('uarm-view-malla').classList.contains('hidden')) window.renderMalla();
+      if (!document.getElementById('uarm-view-horarios').classList.contains('hidden')) window.renderHorarios();
     };
 
     onAuthStateChanged(auth, (user) => {
@@ -2495,6 +2614,262 @@
       svgDeps.innerHTML = depsHtml;
     }
 
+    // ==================== HORARIOS SEMANALES (17 BLOQUES: 07:00 - 22:30) ====================
+    const HORARIO_BLOQUES = [
+      { idx: 0, start: '07:00', end: '07:50', breakAfter: false },
+      { idx: 1, start: '07:50', end: '08:40', breakAfter: true },
+      { idx: 2, start: '08:50', end: '09:40', breakAfter: false },
+      { idx: 3, start: '09:40', end: '10:30', breakAfter: true },
+      { idx: 4, start: '10:40', end: '11:30', breakAfter: false },
+      { idx: 5, start: '11:30', end: '12:20', breakAfter: true },
+      { idx: 6, start: '12:30', end: '13:20', breakAfter: false },
+      { idx: 7, start: '13:20', end: '14:10', breakAfter: true },
+      { idx: 8, start: '14:20', end: '15:10', breakAfter: false },
+      { idx: 9, start: '15:10', end: '16:00', breakAfter: true },
+      { idx: 10, start: '16:10', end: '17:00', breakAfter: false },
+      { idx: 11, start: '17:00', end: '17:50', breakAfter: true },
+      { idx: 12, start: '18:00', end: '18:50', breakAfter: true },
+      { idx: 13, start: '19:00', end: '19:50', breakAfter: false },
+      { idx: 14, start: '19:50', end: '20:40', breakAfter: true },
+      { idx: 15, start: '20:50', end: '21:40', breakAfter: false },
+      { idx: 16, start: '21:40', end: '22:30', breakAfter: false }
+    ];
+    const HORARIO_DIAS = [
+      { key: 1, label: 'Lunes' },
+      { key: 2, label: 'Martes' },
+      { key: 3, label: 'Miércoles' },
+      { key: 4, label: 'Jueves' },
+      { key: 5, label: 'Viernes' },
+      { key: 6, label: 'Sábado' },
+      { key: 0, label: 'Domingo' }
+    ];
+
+    const HOR_DARK_COLORS = [
+      { bg: 'rgba(16, 185, 129, 0.24)', border: '#10b981', text: '#d1fae5' },
+      { bg: 'rgba(14, 165, 233, 0.24)', border: '#0ea5e9', text: '#e0f2fe' },
+      { bg: 'rgba(139, 92, 246, 0.26)', border: '#8b5cf6', text: '#ede9fe' },
+      { bg: 'rgba(245, 158, 11, 0.24)', border: '#f59e0b', text: '#fef3c7' },
+      { bg: 'rgba(20, 184, 166, 0.24)', border: '#14b8a6', text: '#ccfbf1' },
+      { bg: 'rgba(59, 130, 246, 0.24)', border: '#3b82f6', text: '#dbeafe' },
+      { bg: 'rgba(236, 72, 153, 0.24)', border: '#ec4899', text: '#fce7f3' },
+      { bg: 'rgba(132, 204, 22, 0.24)', border: '#84cc16', text: '#ecfccb' }
+    ];
+    const HOR_PASTEL_COLORS = [
+      { bg: '#fce7f3', border: '#ec4899', text: '#831843' },
+      { bg: '#e0f2fe', border: '#38bdf8', text: '#075985' },
+      { bg: '#fef9c3', border: '#eab308', text: '#854d0e' },
+      { bg: '#f3e8ff', border: '#a855f7', text: '#581c87' },
+      { bg: '#dcfce7', border: '#22c55e', text: '#166534' },
+      { bg: '#ffedd5', border: '#f97316', text: '#9a3412' },
+      { bg: '#e0e7ff', border: '#6366f1', text: '#3730a3' },
+      { bg: '#ccfbf1', border: '#14b8a6', text: '#115e59' }
+    ];
+
+    let mhSlotsTemp = [];
+
+    window.openHorarioModal = (itemId) => {
+      const ciclo = ciclos.find(x => x.id === activeCicloId);
+      if (!ciclo) return alert('Primero crea o selecciona un ciclo.');
+
+      const sel = document.getElementById('mh-curso');
+      const sortedMalla = [...MALLA_UARM].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      sel.innerHTML = sortedMalla.map(m => `<option value="${m.code}">${m.name}</option>`).join('') + '<option value="CUSTOM">+ Otro curso...</option>';
+
+      const existing = itemId ? (ciclo.horario || []).find(h => h.id === itemId) : null;
+      if (existing) {
+        document.getElementById('mh-title').textContent = 'Editar Curso en Horario';
+        document.getElementById('mh-id').value = existing.id;
+        if (MALLA_UARM.some(m => m.code === existing.code)) {
+          sel.value = existing.code;
+          document.getElementById('mh-custom-box').classList.add('hidden');
+        } else {
+          sel.value = 'CUSTOM';
+          document.getElementById('mh-custom-box').classList.remove('hidden');
+          document.getElementById('mh-custom-name').value = existing.name;
+        }
+        const freqRadio = document.querySelector(`input[name="mh-freq"][value="${existing.freq || 'semanal'}"]`);
+        if (freqRadio) freqRadio.checked = true;
+        mhSlotsTemp = (existing.slots || []).map(s => ({ ...s }));
+        document.getElementById('mh-delete-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('mh-title').textContent = 'Agregar Curso al Horario';
+        document.getElementById('mh-id').value = '';
+        document.getElementById('mh-custom-box').classList.add('hidden');
+        document.getElementById('mh-custom-name').value = '';
+        document.querySelector('input[name="mh-freq"][value="semanal"]').checked = true;
+        mhSlotsTemp = [{ day: 1, startIdx: 0, endIdx: 1 }];
+        document.getElementById('mh-delete-btn').classList.add('hidden');
+      }
+      renderHorarioSlotRows();
+      document.getElementById('modal-horario').classList.remove('hidden');
+    };
+
+    window.onSelectHorarioCurso = () => {
+      const val = document.getElementById('mh-curso').value;
+      document.getElementById('mh-custom-box').classList.toggle('hidden', val !== 'CUSTOM');
+    };
+
+    window.addHorarioSlotRow = () => {
+      const usedDays = mhSlotsTemp.map(s => s.day);
+      const nextDay = HORARIO_DIAS.find(d => !usedDays.includes(d.key))?.key ?? 1;
+      mhSlotsTemp.push({ day: nextDay, startIdx: 0, endIdx: 1 });
+      renderHorarioSlotRows();
+    };
+
+    window.updateHorarioSlotRow = (idx, field, val) => {
+      if (!mhSlotsTemp[idx]) return;
+      mhSlotsTemp[idx][field] = Number(val);
+      if (field === 'startIdx' && mhSlotsTemp[idx].endIdx < mhSlotsTemp[idx].startIdx) {
+        mhSlotsTemp[idx].endIdx = mhSlotsTemp[idx].startIdx;
+        renderHorarioSlotRows();
+      }
+    };
+
+    window.removeHorarioSlotRow = (idx) => {
+      if (mhSlotsTemp.length <= 1) return;
+      mhSlotsTemp.splice(idx, 1);
+      renderHorarioSlotRows();
+    };
+
+    function renderHorarioSlotRows() {
+      const dayOpts = (sel) => HORARIO_DIAS.map(d => `<option value="${d.key}" ${d.key === sel ? 'selected' : ''}>${d.label}</option>`).join('');
+      const startOpts = (sel) => HORARIO_BLOQUES.map(b => `<option value="${b.idx}" ${b.idx === sel ? 'selected' : ''}>${b.start}</option>`).join('');
+      const endOpts = (sel) => HORARIO_BLOQUES.map(b => `<option value="${b.idx}" ${b.idx === sel ? 'selected' : ''}>${b.end}</option>`).join('');
+
+      document.getElementById('mh-slots-list').innerHTML = mhSlotsTemp.map((s, idx) => `
+        <div class="c-input border rounded-xl p-2 flex items-center gap-1.5 text-xs">
+          <select onchange="updateHorarioSlotRow(${idx}, 'day', this.value)" class="c-card border rounded-lg px-2 py-1.5 text-xs flex-1">${dayOpts(s.day)}</select>
+          <select onchange="updateHorarioSlotRow(${idx}, 'startIdx', this.value)" class="c-card border rounded-lg px-1.5 py-1.5 text-xs w-20">${startOpts(s.startIdx)}</select>
+          <span class="c-dim">a</span>
+          <select onchange="updateHorarioSlotRow(${idx}, 'endIdx', this.value)" class="c-card border rounded-lg px-1.5 py-1.5 text-xs w-20">${endOpts(s.endIdx)}</select>
+          <button type="button" onclick="removeHorarioSlotRow(${idx})" class="c-dim px-1 text-xs">✕</button>
+        </div>`).join('');
+    }
+
+    document.getElementById('form-horario').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ciclo = ciclos.find(x => x.id === activeCicloId);
+      if (!ciclo) return;
+
+      const editId = document.getElementById('mh-id').value;
+      const code = document.getElementById('mh-curso').value;
+      const freq = document.querySelector('input[name="mh-freq"]:checked').value;
+      let name = '', finalCode = code;
+      if (code === 'CUSTOM') {
+        name = document.getElementById('mh-custom-name').value.trim();
+        if (!name) return alert('Escribe el nombre del curso.');
+        finalCode = 'CUST_' + Date.now();
+      } else {
+        const m = MALLA_UARM.find(x => x.code === code);
+        name = m ? m.name : code;
+      }
+
+      const slots = mhSlotsTemp.map(s => ({
+        day: Number(s.day),
+        startIdx: Math.min(Number(s.startIdx), Number(s.endIdx)),
+        endIdx: Math.max(Number(s.startIdx), Number(s.endIdx))
+      }));
+
+      const currentHor = [...(ciclo.horario || [])];
+      if (editId) {
+        const idx = currentHor.findIndex(h => h.id === editId);
+        if (idx >= 0) currentHor[idx] = { ...currentHor[idx], code: finalCode, name, freq, slots };
+      } else {
+        currentHor.push({
+          id: 'hor_' + Date.now(),
+          code: finalCode,
+          name,
+          freq,
+          colorIdx: currentHor.length,
+          slots
+        });
+      }
+
+      await updateDoc(userDoc('ciclos', ciclo.id), { horario: currentHor });
+      closeModal('modal-horario');
+    });
+
+    window.deleteHorarioItem = async () => {
+      const ciclo = ciclos.find(x => x.id === activeCicloId);
+      const editId = document.getElementById('mh-id').value;
+      if (!ciclo || !editId || !confirm('¿Quitar este curso del horario?')) return;
+      const upd = (ciclo.horario || []).filter(h => h.id !== editId);
+      await updateDoc(userDoc('ciclos', ciclo.id), { horario: upd });
+      closeModal('modal-horario');
+    };
+
+    window.renderHorarios = () => {
+      const bar = document.getElementById('horarios-ciclos-bar');
+      if (!bar) return;
+      bar.innerHTML = ciclos.map(c => {
+        const isAct = c.id === activeCicloId;
+        return `
+          <button type="button" onclick="selectCiclo('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 transition ${isAct ? 'c-accent-bg border-transparent' : 'c-card c-muted'}">
+            <span class="w-2 h-2 rounded-full" style="background:${c.color || '#10b981'}"></span>
+            <span>${c.nombre}</span>
+          </button>`;
+      }).join('');
+
+      document.getElementById('horarios-empty').classList.toggle('hidden', ciclos.length > 0);
+      document.getElementById('horarios-board-wrap').classList.toggle('hidden', ciclos.length === 0);
+      document.getElementById('btn-add-horario').classList.toggle('hidden', ciclos.length === 0);
+
+      const active = ciclos.find(x => x.id === activeCicloId);
+      if (!active) return;
+
+      const items = active.horario || [];
+      const pal = currentTheme === 'pastel' ? HOR_PASTEL_COLORS : HOR_DARK_COLORS;
+
+      // Mapear cada celda (day, blockIdx) -> lista de cursos que ocupan ese bloque
+      const cellMap = {};
+      let hasAnyClash = false;
+      items.forEach((item, idx) => {
+        const col = pal[(item.colorIdx ?? idx) % pal.length];
+        (item.slots || []).forEach(sl => {
+          for (let b = sl.startIdx; b <= sl.endIdx; b++) {
+            const key = `${sl.day}_${b}`;
+            if (!cellMap[key]) cellMap[key] = [];
+            cellMap[key].push({ item, col, isFirst: b === sl.startIdx });
+            if (cellMap[key].length > 1) hasAnyClash = true;
+          }
+        });
+      });
+
+      document.getElementById('horarios-clash-alert').classList.toggle('hidden', !hasAnyClash);
+
+      const tbody = document.getElementById('horarios-tbody');
+      let rowsHtml = '';
+      HORARIO_BLOQUES.forEach(b => {
+        const sepClass = b.breakAfter ? 'border-b-4 border-zinc-500/25' : 'border-b border-zinc-500/10';
+        rowsHtml += `<tr class="${sepClass}">
+          <td class="py-1.5 px-1 text-center text-[10px] font-mono c-muted border-r border-zinc-500/15 whitespace-nowrap">
+            <div class="font-bold">${b.start}</div>
+            <div class="opacity-65">${b.end}</div>
+          </td>`;
+
+        HORARIO_DIAS.forEach(d => {
+          const entries = cellMap[`${d.key}_${b.idx}`] || [];
+          if (!entries.length) {
+            rowsHtml += `<td class="p-0.5 border-r border-zinc-500/10 h-11"></td>`;
+          } else {
+            const isClash = entries.length > 1;
+            const blocksHtml = entries.map(e => {
+              const styleStr = isClash ? '' : `background:${e.col.bg}; border-color:${e.col.border}; color:${e.col.text};`;
+              const freqClass = e.item.freq === 'intercalado' ? 'hor-intercalado' : '';
+              const freqTag = (e.isFirst && e.item.freq === 'intercalado') ? ' <span class="opacity-75 text-[9px]">(1/2)</span>' : '';
+              return `
+                <div onclick="openHorarioModal('${e.item.id}')" title="${e.item.name}${e.item.freq === 'intercalado' ? ' (Intercalado)' : ''}" class="flex-1 min-w-0 border rounded-lg px-1.5 py-1 cursor-pointer hover:opacity-90 transition ${isClash ? 'hor-clash' : ''} ${freqClass}" style="${styleStr}">
+                  <p class="text-[10px] font-bold leading-tight truncate">${e.item.name}${freqTag}</p>
+                </div>`;
+            }).join('');
+            rowsHtml += `<td class="p-0.5 border-r border-zinc-500/10 align-stretch"><div class="flex gap-0.5 h-full min-h-[40px]">${blocksHtml}</div></td>`;
+          }
+        });
+        rowsHtml += `</tr>`;
+      });
+      tbody.innerHTML = rowsHtml;
+    };
+
     window.onUniTabShown = () => {
       if (!document.getElementById('uarm-view-malla').classList.contains('hidden')) {
         setTimeout(() => window.renderMalla(), 50);
@@ -3011,6 +3386,7 @@
         });
       });
       document.getElementById('ciclo-pane-asistencia').innerHTML = asistHtml || '<div class="col-span-full c-card border rounded-2xl p-6 text-center text-xs c-dim">Agrega un curso arriba para configurar su asistencia.</div>';
+      if (window.renderHorarios) window.renderHorarios();
     }
   </script>
 </body>

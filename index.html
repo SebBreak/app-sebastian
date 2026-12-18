@@ -2757,7 +2757,7 @@
     function renderHorarioSlotRows() {
       const dayOpts = (sel) => HORARIO_DIAS.map(d => `<option value="${d.key}" ${d.key === sel ? 'selected' : ''}>${d.label}</option>`).join('');
       const hours24 = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
-      const mins5 = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
+      const mins5 = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
       const hOpts = (sel) => hours24.map(h => `<option value="${h}" ${h === sel ? 'selected' : ''}>${h}</option>`).join('');
       const mOpts = (sel) => {
         const list = mins5.includes(sel) ? mins5 : [...mins5, sel].sort();

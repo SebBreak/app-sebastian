@@ -2614,7 +2614,7 @@
       svgDeps.innerHTML = depsHtml;
     }
 
-    // ==================== HORARIOS SEMANALES (17 BLOQUES: 07:00 - 22:30) ====================
+    // ==================== HORARIOS SEMANALES (17 BLOQUES: 07:00 - 22:30 + HORAS LIBRES) ====================
     const HORARIO_BLOQUES = [
       { idx: 0, start: '07:00', end: '07:50', breakAfter: false },
       { idx: 1, start: '07:50', end: '08:40', breakAfter: true },
@@ -2665,6 +2665,18 @@
       { bg: '#ccfbf1', border: '#14b8a6', text: '#115e59' }
     ];
 
+    function timeToMins(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return 0;
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function normalizeSlot(sl) {
+      const startTime = sl.startTime || (HORARIO_BLOQUES[sl.startIdx]?.start || '07:00');
+      const endTime = sl.endTime || (HORARIO_BLOQUES[sl.endIdx]?.end || '08:40');
+      return { day: Number(sl.day), startTime, endTime };
+    }
+
     let mhSlotsTemp = [];
 
     window.openHorarioModal = (itemId) => {
@@ -2689,7 +2701,7 @@
         }
         const freqRadio = document.querySelector(`input[name="mh-freq"][value="${existing.freq || 'semanal'}"]`);
         if (freqRadio) freqRadio.checked = true;
-        mhSlotsTemp = (existing.slots || []).map(s => ({ ...s }));
+        mhSlotsTemp = (existing.slots || []).map(s => normalizeSlot(s));
         document.getElementById('mh-delete-btn').classList.remove('hidden');
       } else {
         document.getElementById('mh-title').textContent = 'Agregar Curso al Horario';
@@ -2697,7 +2709,7 @@
         document.getElementById('mh-custom-box').classList.add('hidden');
         document.getElementById('mh-custom-name').value = '';
         document.querySelector('input[name="mh-freq"][value="semanal"]').checked = true;
-        mhSlotsTemp = [{ day: 1, startIdx: 0, endIdx: 1 }];
+        mhSlotsTemp = [{ day: 1, startTime: '07:00', endTime: '08:40' }];
         document.getElementById('mh-delete-btn').classList.add('hidden');
       }
       renderHorarioSlotRows();
@@ -2712,17 +2724,18 @@
     window.addHorarioSlotRow = () => {
       const usedDays = mhSlotsTemp.map(s => s.day);
       const nextDay = HORARIO_DIAS.find(d => !usedDays.includes(d.key))?.key ?? 1;
-      mhSlotsTemp.push({ day: nextDay, startIdx: 0, endIdx: 1 });
+      const last = mhSlotsTemp[mhSlotsTemp.length - 1];
+      mhSlotsTemp.push({
+        day: nextDay,
+        startTime: last ? last.startTime : '07:00',
+        endTime: last ? last.endTime : '08:40'
+      });
       renderHorarioSlotRows();
     };
 
     window.updateHorarioSlotRow = (idx, field, val) => {
       if (!mhSlotsTemp[idx]) return;
-      mhSlotsTemp[idx][field] = Number(val);
-      if (field === 'startIdx' && mhSlotsTemp[idx].endIdx < mhSlotsTemp[idx].startIdx) {
-        mhSlotsTemp[idx].endIdx = mhSlotsTemp[idx].startIdx;
-        renderHorarioSlotRows();
-      }
+      mhSlotsTemp[idx][field] = field === 'day' ? Number(val) : val;
     };
 
     window.removeHorarioSlotRow = (idx) => {
@@ -2733,15 +2746,13 @@
 
     function renderHorarioSlotRows() {
       const dayOpts = (sel) => HORARIO_DIAS.map(d => `<option value="${d.key}" ${d.key === sel ? 'selected' : ''}>${d.label}</option>`).join('');
-      const startOpts = (sel) => HORARIO_BLOQUES.map(b => `<option value="${b.idx}" ${b.idx === sel ? 'selected' : ''}>${b.start}</option>`).join('');
-      const endOpts = (sel) => HORARIO_BLOQUES.map(b => `<option value="${b.idx}" ${b.idx === sel ? 'selected' : ''}>${b.end}</option>`).join('');
 
       document.getElementById('mh-slots-list').innerHTML = mhSlotsTemp.map((s, idx) => `
         <div class="c-input border rounded-xl p-2 flex items-center gap-1.5 text-xs">
           <select onchange="updateHorarioSlotRow(${idx}, 'day', this.value)" class="c-card border rounded-lg px-2 py-1.5 text-xs flex-1">${dayOpts(s.day)}</select>
-          <select onchange="updateHorarioSlotRow(${idx}, 'startIdx', this.value)" class="c-card border rounded-lg px-1.5 py-1.5 text-xs w-20">${startOpts(s.startIdx)}</select>
+          <input type="time" value="${s.startTime}" required onchange="updateHorarioSlotRow(${idx}, 'startTime', this.value)" class="c-card border rounded-lg px-1.5 py-1 text-xs w-24" />
           <span class="c-dim">a</span>
-          <select onchange="updateHorarioSlotRow(${idx}, 'endIdx', this.value)" class="c-card border rounded-lg px-1.5 py-1.5 text-xs w-20">${endOpts(s.endIdx)}</select>
+          <input type="time" value="${s.endTime}" required onchange="updateHorarioSlotRow(${idx}, 'endTime', this.value)" class="c-card border rounded-lg px-1.5 py-1 text-xs w-24" />
           <button type="button" onclick="removeHorarioSlotRow(${idx})" class="c-dim px-1 text-xs">✕</button>
         </div>`).join('');
     }
@@ -2764,11 +2775,13 @@
         name = m ? m.name : code;
       }
 
-      const slots = mhSlotsTemp.map(s => ({
-        day: Number(s.day),
-        startIdx: Math.min(Number(s.startIdx), Number(s.endIdx)),
-        endIdx: Math.max(Number(s.startIdx), Number(s.endIdx))
-      }));
+      const slots = mhSlotsTemp.map(s => {
+        const st = s.startTime || '07:00';
+        const en = s.endTime || '08:40';
+        return timeToMins(en) > timeToMins(st)
+          ? { day: Number(s.day), startTime: st, endTime: en }
+          : { day: Number(s.day), startTime: en, endTime: st };
+      });
 
       const currentHor = [...(ciclo.horario || [])];
       if (editId) {
@@ -2820,19 +2833,58 @@
       const items = active.horario || [];
       const pal = currentTheme === 'pastel' ? HOR_PASTEL_COLORS : HOR_DARK_COLORS;
 
-      // Mapear cada celda (day, blockIdx) -> lista de cursos que ocupan ese bloque
+      // Mapear cada celda (day, blockIdx) -> cursos cuyo rango real [startTime, endTime] intersecta el bloque
       const cellMap = {};
       let hasAnyClash = false;
+
       items.forEach((item, idx) => {
         const col = pal[(item.colorIdx ?? idx) % pal.length];
-        (item.slots || []).forEach(sl => {
-          for (let b = sl.startIdx; b <= sl.endIdx; b++) {
-            const key = `${sl.day}_${b}`;
+        (item.slots || []).forEach(rawSl => {
+          const sl = normalizeSlot(rawSl);
+          const sMin = timeToMins(sl.startTime);
+          const eMin = timeToMins(sl.endTime);
+
+          const matchingBlocks = HORARIO_BLOQUES.filter(b => {
+            const bStart = timeToMins(b.start);
+            const bEnd = timeToMins(b.end);
+            return sMin < bEnd && eMin > bStart;
+          });
+
+          if (!matchingBlocks.length) return;
+          const firstB = matchingBlocks[0];
+          const lastB = matchingBlocks[matchingBlocks.length - 1];
+          const differsFromGrid = (sl.startTime !== firstB.start) || (sl.endTime !== lastB.end);
+
+          matchingBlocks.forEach((b, pos) => {
+            const key = `${sl.day}_${b.idx}`;
             if (!cellMap[key]) cellMap[key] = [];
-            cellMap[key].push({ item, col, isFirst: b === sl.startIdx });
-            if (cellMap[key].length > 1) hasAnyClash = true;
-          }
+            cellMap[key].push({
+              item,
+              col,
+              slot: sl,
+              isFirst: pos === 0,
+              differsFromGrid
+            });
+          });
         });
+      });
+
+      // Detectar cruces reales dentro de cada celda (si dos cursos se superponen en hora real)
+      Object.keys(cellMap).forEach(key => {
+        const list = cellMap[key];
+        if (list.length > 1) {
+          for (let i = 0; i < list.length; i++) {
+            for (let j = i + 1; j < list.length; j++) {
+              const aS = timeToMins(list[i].slot.startTime), aE = timeToMins(list[i].slot.endTime);
+              const bS = timeToMins(list[j].slot.startTime), bE = timeToMins(list[j].slot.endTime);
+              if (aS < bE && aE > bS) {
+                list[i].isClash = true;
+                list[j].isClash = true;
+                hasAnyClash = true;
+              }
+            }
+          }
+        }
       });
 
       document.getElementById('horarios-clash-alert').classList.toggle('hidden', !hasAnyClash);
@@ -2852,14 +2904,18 @@
           if (!entries.length) {
             rowsHtml += `<td class="p-0.5 border-r border-zinc-500/10 h-11"></td>`;
           } else {
-            const isClash = entries.length > 1;
             const blocksHtml = entries.map(e => {
+              const isClash = !!e.isClash;
               const styleStr = isClash ? '' : `background:${e.col.bg}; border-color:${e.col.border}; color:${e.col.text};`;
               const freqClass = e.item.freq === 'intercalado' ? 'hor-intercalado' : '';
               const freqTag = (e.isFirst && e.item.freq === 'intercalado') ? ' <span class="opacity-75 text-[9px]">(1/2)</span>' : '';
+              const exactTimeHtml = (e.isFirst && e.differsFromGrid)
+                ? `<p class="text-[9px] opacity-85 font-mono leading-tight mt-0.5">${e.slot.startTime}–${e.slot.endTime}</p>`
+                : '';
               return `
-                <div onclick="openHorarioModal('${e.item.id}')" title="${e.item.name}${e.item.freq === 'intercalado' ? ' (Intercalado)' : ''}" class="flex-1 min-w-0 border rounded-lg px-1.5 py-1 cursor-pointer hover:opacity-90 transition ${isClash ? 'hor-clash' : ''} ${freqClass}" style="${styleStr}">
+                <div onclick="openHorarioModal('${e.item.id}')" title="${e.item.name} (${e.slot.startTime} - ${e.slot.endTime})${e.item.freq === 'intercalado' ? ' · Intercalado' : ''}" class="flex-1 min-w-0 border rounded-lg px-1.5 py-1 cursor-pointer hover:opacity-90 transition ${isClash ? 'hor-clash' : ''} ${freqClass}" style="${styleStr}">
                   <p class="text-[10px] font-bold leading-tight truncate">${e.item.name}${freqTag}</p>
+                  ${exactTimeHtml}
                 </div>`;
             }).join('');
             rowsHtml += `<td class="p-0.5 border-r border-zinc-500/10 align-stretch"><div class="flex gap-0.5 h-full min-h-[40px]">${blocksHtml}</div></td>`;

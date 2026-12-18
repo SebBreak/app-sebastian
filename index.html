@@ -2735,7 +2735,17 @@
 
     window.updateHorarioSlotRow = (idx, field, val) => {
       if (!mhSlotsTemp[idx]) return;
-      mhSlotsTemp[idx][field] = field === 'day' ? Number(val) : val;
+      if (field === 'day') {
+        mhSlotsTemp[idx].day = Number(val);
+      } else if (field === 'startH' || field === 'startM') {
+        const [h, m] = (mhSlotsTemp[idx].startTime || '07:00').split(':');
+        mhSlotsTemp[idx].startTime = field === 'startH' ? `${val}:${m}` : `${h}:${val}`;
+      } else if (field === 'endH' || field === 'endM') {
+        const [h, m] = (mhSlotsTemp[idx].endTime || '08:40').split(':');
+        mhSlotsTemp[idx].endTime = field === 'endH' ? `${val}:${m}` : `${h}:${val}`;
+      } else {
+        mhSlotsTemp[idx][field] = val;
+      }
     };
 
     window.removeHorarioSlotRow = (idx) => {
@@ -2746,15 +2756,34 @@
 
     function renderHorarioSlotRows() {
       const dayOpts = (sel) => HORARIO_DIAS.map(d => `<option value="${d.key}" ${d.key === sel ? 'selected' : ''}>${d.label}</option>`).join('');
+      const hours24 = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+      const mins5 = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
+      const hOpts = (sel) => hours24.map(h => `<option value="${h}" ${h === sel ? 'selected' : ''}>${h}</option>`).join('');
+      const mOpts = (sel) => {
+        const list = mins5.includes(sel) ? mins5 : [...mins5, sel].sort();
+        return list.map(m => `<option value="${m}" ${m === sel ? 'selected' : ''}>${m}</option>`).join('');
+      };
 
-      document.getElementById('mh-slots-list').innerHTML = mhSlotsTemp.map((s, idx) => `
-        <div class="c-input border rounded-xl p-2 flex items-center gap-1.5 text-xs">
-          <select onchange="updateHorarioSlotRow(${idx}, 'day', this.value)" class="c-card border rounded-lg px-2 py-1.5 text-xs flex-1">${dayOpts(s.day)}</select>
-          <input type="time" value="${s.startTime}" required onchange="updateHorarioSlotRow(${idx}, 'startTime', this.value)" class="c-card border rounded-lg px-1.5 py-1 text-xs w-24" />
+      document.getElementById('mh-slots-list').innerHTML = mhSlotsTemp.map((s, idx) => {
+        const [sh, sm] = (s.startTime || '07:00').split(':');
+        const [eh, em] = (s.endTime || '08:40').split(':');
+        return `
+        <div class="c-input border rounded-xl p-2 flex flex-wrap items-center gap-1.5 text-xs">
+          <select onchange="updateHorarioSlotRow(${idx}, 'day', this.value)" class="c-card border rounded-lg px-2 py-1.5 text-xs flex-1 min-w-[90px]">${dayOpts(s.day)}</select>
+          <div class="flex items-center gap-0.5">
+            <select onchange="updateHorarioSlotRow(${idx}, 'startH', this.value)" class="c-card border rounded-lg px-1 py-1 text-xs font-mono">${hOpts(sh)}</select>
+            <span class="c-dim">:</span>
+            <select onchange="updateHorarioSlotRow(${idx}, 'startM', this.value)" class="c-card border rounded-lg px-1 py-1 text-xs font-mono">${mOpts(sm)}</select>
+          </div>
           <span class="c-dim">a</span>
-          <input type="time" value="${s.endTime}" required onchange="updateHorarioSlotRow(${idx}, 'endTime', this.value)" class="c-card border rounded-lg px-1.5 py-1 text-xs w-24" />
+          <div class="flex items-center gap-0.5">
+            <select onchange="updateHorarioSlotRow(${idx}, 'endH', this.value)" class="c-card border rounded-lg px-1 py-1 text-xs font-mono">${hOpts(eh)}</select>
+            <span class="c-dim">:</span>
+            <select onchange="updateHorarioSlotRow(${idx}, 'endM', this.value)" class="c-card border rounded-lg px-1 py-1 text-xs font-mono">${mOpts(em)}</select>
+          </div>
           <button type="button" onclick="removeHorarioSlotRow(${idx})" class="c-dim px-1 text-xs">✕</button>
-        </div>`).join('');
+        </div>`;
+      }).join('');
     }
 
     document.getElementById('form-horario').addEventListener('submit', async (e) => {
@@ -2853,7 +2882,8 @@
           if (!matchingBlocks.length) return;
           const firstB = matchingBlocks[0];
           const lastB = matchingBlocks[matchingBlocks.length - 1];
-          const differsFromGrid = (sl.startTime !== firstB.start) || (sl.endTime !== lastB.end);
+          const startDiffers = sl.startTime !== firstB.start;
+          const endDiffers = sl.endTime !== lastB.end;
 
           matchingBlocks.forEach((b, pos) => {
             const key = `${sl.day}_${b.idx}`;
@@ -2863,7 +2893,9 @@
               col,
               slot: sl,
               isFirst: pos === 0,
-              differsFromGrid
+              isLast: pos === matchingBlocks.length - 1,
+              startDiffers,
+              endDiffers
             });
           });
         });
@@ -2909,9 +2941,18 @@
               const styleStr = isClash ? '' : `background:${e.col.bg}; border-color:${e.col.border}; color:${e.col.text};`;
               const freqClass = e.item.freq === 'intercalado' ? 'hor-intercalado' : '';
               const freqTag = (e.isFirst && e.item.freq === 'intercalado') ? ' <span class="opacity-75 text-[9px]">(1/2)</span>' : '';
-              const exactTimeHtml = (e.isFirst && e.differsFromGrid)
-                ? `<p class="text-[9px] opacity-85 font-mono leading-tight mt-0.5">${e.slot.startTime}–${e.slot.endTime}</p>`
-                : '';
+              let exactTimeHtml = '';
+              if (e.isFirst && e.isLast) {
+                if (e.startDiffers || e.endDiffers) {
+                  exactTimeHtml = `<p class="text-[9px] opacity-85 font-mono leading-tight mt-0.5">${e.slot.startTime}–${e.slot.endTime}</p>`;
+                }
+              } else {
+                if (e.isFirst && e.startDiffers) {
+                  exactTimeHtml = `<p class="text-[9px] opacity-85 font-mono leading-tight mt-0.5">Inicia ${e.slot.startTime}</p>`;
+                } else if (e.isLast && e.endDiffers) {
+                  exactTimeHtml = `<p class="text-[9px] opacity-85 font-mono leading-tight mt-0.5">Fin ${e.slot.endTime}</p>`;
+                }
+              }
               return `
                 <div onclick="openHorarioModal('${e.item.id}')" title="${e.item.name} (${e.slot.startTime} - ${e.slot.endTime})${e.item.freq === 'intercalado' ? ' · Intercalado' : ''}" class="flex-1 min-w-0 border rounded-lg px-1.5 py-1 cursor-pointer hover:opacity-90 transition ${isClash ? 'hor-clash' : ''} ${freqClass}" style="${styleStr}">
                   <p class="text-[10px] font-bold leading-tight truncate">${e.item.name}${freqTag}</p>

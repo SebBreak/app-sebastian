@@ -306,6 +306,52 @@
     .hor-intercalado {
       border-style: dashed !important;
     }
+    .hor-compact-table {
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+    .hor-compact-table th {
+      padding: 4px 1px !important;
+      font-size: 9px !important;
+    }
+    .hor-compact-table th:first-child {
+      width: 34px !important;
+    }
+    .hor-compact-table td {
+      padding: 1px !important;
+    }
+    .hor-compact-table .hor-time-cell {
+      font-size: 8px !important;
+      padding: 2px 1px !important;
+    }
+    .hor-compact-table .hor-time-end {
+      display: none !important;
+    }
+    .hor-compact-table .hor-empty-cell {
+      height: 28px !important;
+    }
+    .hor-compact-table .hor-slot-wrap {
+      min-height: 26px !important;
+    }
+    .hor-compact-table .hor-block {
+      padding: 2px 2px !important;
+      border-radius: 4px !important;
+    }
+    .hor-compact-table .hor-block-name {
+      font-size: 8px !important;
+      line-height: 1.05 !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .hor-compact-table .hor-block-time {
+      font-size: 7px !important;
+      line-height: 1 !important;
+      margin-top: 1px !important;
+    }
 
     /* Scrollbar sutil */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -580,12 +626,17 @@
                 <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border hor-clash inline-block"></i> Cruce de horario</span>
                 <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border border-dashed border-current inline-block"></i> Intercalado (1 sem sí / 1 no)</span>
               </div>
-              <span id="horarios-clash-alert" class="hidden text-rose-400 font-bold">⚠ Hay cruces detectados</span>
+              <div class="flex items-center gap-2">
+                <span id="horarios-clash-alert" class="hidden text-rose-400 font-bold">⚠ Hay cruces detectados</span>
+                <button type="button" id="btn-hor-compact" onclick="toggleHorariosCompact()" class="c-card border px-2.5 py-1 rounded-lg text-[11px] font-bold c-muted hover:opacity-85 transition">
+                  📱 Compactar
+                </button>
+              </div>
             </div>
 
-            <div class="c-card border rounded-2xl p-2 overflow-x-auto">
-              <table class="w-full min-w-[780px] border-collapse table-fixed text-xs">
-                <thead>
+            <div class="c-card border rounded-2xl p-1.5 sm:p-2 overflow-x-auto">
+              <table id="horarios-table" class="w-full min-w-[780px] border-collapse table-fixed text-xs">
+                <thead id="horarios-thead">
                   <tr class="text-[11px] uppercase tracking-wider c-muted border-b border-zinc-500/20">
                     <th class="w-24 py-2 px-1 text-center font-bold">Hora</th>
                     <th class="py-2 px-1 text-center font-bold">Lun</th>
@@ -2678,6 +2729,29 @@
     }
 
     let mhSlotsTemp = [];
+    let horariosCompact = false;
+
+    window.toggleHorariosCompact = () => {
+      horariosCompact = !horariosCompact;
+      const tbl = document.getElementById('horarios-table');
+      const btn = document.getElementById('btn-hor-compact');
+      const thead = document.getElementById('horarios-thead');
+      if (tbl) tbl.classList.toggle('hor-compact-table', horariosCompact);
+      if (btn) {
+        btn.textContent = horariosCompact ? '📱 Expandir' : '📱 Compactar';
+        btn.className = horariosCompact
+          ? 'c-accent-bg px-2.5 py-1 rounded-lg text-[11px] font-bold transition'
+          : 'c-card border px-2.5 py-1 rounded-lg text-[11px] font-bold c-muted hover:opacity-85 transition';
+      }
+      if (thead) {
+        const labels = horariosCompact
+          ? ['Hr', 'L', 'M', 'X', 'J', 'V', 'S', 'D']
+          : ['Hora', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+        thead.innerHTML = `<tr class="text-[11px] uppercase tracking-wider c-muted border-b border-zinc-500/20">
+          ${labels.map((l, i) => `<th class="${i === 0 ? 'w-24 ' : ''}py-2 px-1 text-center font-bold">${l}</th>`).join('')}
+        </tr>`;
+      }
+    };
 
     window.openHorarioModal = (itemId) => {
       const ciclo = ciclos.find(x => x.id === activeCicloId);
@@ -2926,15 +3000,15 @@
       HORARIO_BLOQUES.forEach(b => {
         const sepClass = b.breakAfter ? 'border-b-4 border-zinc-500/25' : 'border-b border-zinc-500/10';
         rowsHtml += `<tr class="${sepClass}">
-          <td class="py-1.5 px-1 text-center text-[10px] font-mono c-muted border-r border-zinc-500/15 whitespace-nowrap">
+          <td class="hor-time-cell py-1.5 px-1 text-center text-[10px] font-mono c-muted border-r border-zinc-500/15 whitespace-nowrap">
             <div class="font-bold">${b.start}</div>
-            <div class="opacity-65">${b.end}</div>
+            <div class="hor-time-end opacity-65">${b.end}</div>
           </td>`;
 
         HORARIO_DIAS.forEach(d => {
           const entries = cellMap[`${d.key}_${b.idx}`] || [];
           if (!entries.length) {
-            rowsHtml += `<td class="p-0.5 border-r border-zinc-500/10 h-11"></td>`;
+            rowsHtml += `<td class="hor-empty-cell p-0.5 border-r border-zinc-500/10 h-11"></td>`;
           } else {
             const blocksHtml = entries.map(e => {
               const isClash = !!e.isClash;
@@ -2944,22 +3018,22 @@
               let exactTimeHtml = '';
               if (e.isFirst && e.isLast) {
                 if (e.startDiffers || e.endDiffers) {
-                  exactTimeHtml = `<p class="text-[9px] opacity-85 font-mono leading-tight mt-0.5">${e.slot.startTime}–${e.slot.endTime}</p>`;
+                  exactTimeHtml = `<p class="hor-block-time text-[9px] opacity-85 font-mono leading-tight mt-0.5">${e.slot.startTime}–${e.slot.endTime}</p>`;
                 }
               } else {
                 if (e.isFirst && e.startDiffers) {
-                  exactTimeHtml = `<p class="text-[9px] opacity-85 font-mono leading-tight mt-0.5">Inicia ${e.slot.startTime}</p>`;
+                  exactTimeHtml = `<p class="hor-block-time text-[9px] opacity-85 font-mono leading-tight mt-0.5">Inicia ${e.slot.startTime}</p>`;
                 } else if (e.isLast && e.endDiffers) {
-                  exactTimeHtml = `<p class="text-[9px] opacity-85 font-mono leading-tight mt-0.5">Fin ${e.slot.endTime}</p>`;
+                  exactTimeHtml = `<p class="hor-block-time text-[9px] opacity-85 font-mono leading-tight mt-0.5">Fin ${e.slot.endTime}</p>`;
                 }
               }
               return `
-                <div onclick="openHorarioModal('${e.item.id}')" title="${e.item.name} (${e.slot.startTime} - ${e.slot.endTime})${e.item.freq === 'intercalado' ? ' · Intercalado' : ''}" class="flex-1 min-w-0 border rounded-lg px-1.5 py-1 cursor-pointer hover:opacity-90 transition ${isClash ? 'hor-clash' : ''} ${freqClass}" style="${styleStr}">
-                  <p class="text-[10px] font-bold leading-tight truncate">${e.item.name}${freqTag}</p>
+                <div onclick="openHorarioModal('${e.item.id}')" title="${e.item.name} (${e.slot.startTime} - ${e.slot.endTime})${e.item.freq === 'intercalado' ? ' · Intercalado' : ''}" class="hor-block flex-1 min-w-0 border rounded-lg px-1.5 py-1 cursor-pointer hover:opacity-90 transition ${isClash ? 'hor-clash' : ''} ${freqClass}" style="${styleStr}">
+                  <p class="hor-block-name text-[10px] font-bold leading-tight truncate">${e.item.name}${freqTag}</p>
                   ${exactTimeHtml}
                 </div>`;
             }).join('');
-            rowsHtml += `<td class="p-0.5 border-r border-zinc-500/10 align-stretch"><div class="flex gap-0.5 h-full min-h-[40px]">${blocksHtml}</div></td>`;
+            rowsHtml += `<td class="p-0.5 border-r border-zinc-500/10 align-stretch"><div class="hor-slot-wrap flex gap-0.5 h-full min-h-[40px]">${blocksHtml}</div></td>`;
           }
         });
         rowsHtml += `</tr>`;

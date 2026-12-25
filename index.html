@@ -138,8 +138,8 @@
       color: #be123c !important;
     }
 
-    /* ==================== COLORES DE MOVIMIENTOS (Estilo Excel) ==================== */
-    /* Ingreso -> Verde de frente */
+    /* ==================== COLORES DE MOVIMIENTOS ==================== */
+    /* Ingreso Cash -> Verde */
     .mov-badge-ingreso {
       background-color: rgba(16, 185, 129, 0.22);
       border-color: #10b981;
@@ -151,19 +151,56 @@
       color: #065f46;
     }
 
-    /* Salida / Egreso -> Rojo de frente */
-    .mov-badge-salida {
-      background-color: rgba(239, 68, 68, 0.22);
+    /* Egreso Cash -> Anaranjado (mismo peso que el verde de ingreso) */
+    .mov-badge-egreso {
+      background-color: rgba(249, 115, 22, 0.22);
+      border-color: #f97316;
+      color: #fb923c;
+    }
+    body.theme-pastel .mov-badge-egreso {
+      background-color: #ffedd5;
+      border-color: #ea580c;
+      color: #9a3412;
+    }
+
+    /* Ingreso Tarjetas (BCP, iO, Ripley) -> Celeste */
+    .mov-badge-card-in {
+      background-color: rgba(56, 189, 248, 0.20);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+    body.theme-pastel .mov-badge-card-in {
+      background-color: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+
+    /* Salida Tarjetas (BCP, iO, Ripley) -> Azul oscuro triste */
+    .mov-badge-card-out {
+      background-color: rgba(30, 58, 138, 0.45);
+      border-color: #3b5998;
+      color: #82a3e8;
+    }
+    body.theme-pastel .mov-badge-card-out {
+      background-color: #dbeafe;
+      border-color: #1e3a8a;
+      color: #1e3a8a;
+    }
+
+    /* Deuda expirada -> Rojo intenso */
+    .mov-badge-expirada {
+      background-color: rgba(220, 38, 38, 0.28);
       border-color: #ef4444;
       color: #f87171;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.25);
     }
-    body.theme-pastel .mov-badge-salida {
+    body.theme-pastel .mov-badge-expirada {
       background-color: #fee2e2;
       border-color: #dc2626;
       color: #991b1b;
     }
 
-    /* Deuda por cancelar (pendiente) -> Ámbar oscuro brillante */
+    /* Deuda por cancelar (pendiente) -> Ámbar */
     .mov-badge-deuda {
       background-color: rgba(180, 83, 9, 0.34);
       border-color: #f59e0b;
@@ -177,21 +214,21 @@
       box-shadow: 0 0 8px rgba(217, 119, 6, 0.18);
     }
 
-    /* Deuda pagada -> Ámbar apagado (botón sin iluminar) */
+    /* Deuda pagada -> Gris apagado */
     .mov-badge-deuda-pagada {
-      background-color: rgba(120, 53, 15, 0.16);
-      border-color: rgba(146, 64, 14, 0.42);
-      color: rgba(217, 119, 6, 0.55);
+      background-color: rgba(113, 113, 122, 0.16);
+      border-color: rgba(113, 113, 122, 0.42);
+      color: #a1a1aa;
       box-shadow: none;
     }
     body.theme-pastel .mov-badge-deuda-pagada {
-      background-color: #f5f0e6;
-      border-color: #d6c7b2;
-      color: #a89882;
+      background-color: #f4f4f5;
+      border-color: #d4d4d8;
+      color: #71717a;
       box-shadow: none;
     }
 
-    /* Tarjetas (iO, BCP, Ripley) y Compras pendientes -> En blanco / neutro por ahora */
+    /* Compras pendientes -> Neutro */
     .mov-badge-neutral {
       background-color: rgba(255, 255, 255, 0.08);
       border-color: rgba(255, 255, 255, 0.28);
@@ -362,12 +399,19 @@
     .fcal-cell {
       vertical-align: top;
       border: 1px solid rgba(113, 113, 122, 0.22);
-      height: 58px;
+      height: 62px;
       padding: 2px 3px;
+      transition: background-color 0.15s;
+    }
+    .fcal-cell-has {
+      cursor: pointer;
+    }
+    .fcal-cell-has:hover {
+      background-color: rgba(161, 161, 170, 0.12);
     }
     @media (min-width: 768px) {
       .fcal-cell {
-        height: 82px;
+        height: 86px;
         padding: 4px 6px;
       }
     }
@@ -378,12 +422,21 @@
     body.theme-pastel .fcal-today {
       background-color: rgba(244, 63, 94, 0.08);
     }
-    .fcal-ing { color: #34d399; }
-    .fcal-egr { color: #f87171; }
-    .fcal-deu { color: #fbbf24; }
-    body.theme-pastel .fcal-ing { color: #059669; }
-    body.theme-pastel .fcal-egr { color: #dc2626; }
-    body.theme-pastel .fcal-deu { color: #d97706; }
+    .fcal-ing-cash { color: #34d399; }
+    .fcal-ing-card { color: #38bdf8; }
+    .fcal-egr-cash { color: #fb923c; }
+    .fcal-egr-card { color: #6482c4; }
+    .fcal-deu-pend { color: #fbbf24; }
+    .fcal-deu-exp  { color: #ef4444; }
+    .fcal-deu-paid { color: #71717a; }
+
+    body.theme-pastel .fcal-ing-cash { color: #059669; }
+    body.theme-pastel .fcal-ing-card { color: #0284c7; }
+    body.theme-pastel .fcal-egr-cash { color: #ea580c; }
+    body.theme-pastel .fcal-egr-card { color: #1e3a8a; }
+    body.theme-pastel .fcal-deu-pend { color: #d97706; }
+    body.theme-pastel .fcal-deu-exp  { color: #dc2626; }
+    body.theme-pastel .fcal-deu-paid { color: #a1a1aa; }
 
     /* Scrollbar sutil */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -824,28 +877,36 @@
           </button>
         </div>
 
-        <!-- Filtros rápidos -->
-        <div class="flex gap-1.5 overflow-x-auto pb-0.5">
-          <button type="button" onclick="setMovFilter('TODOS')" id="mf-TODOS" class="c-accent-bg px-3 py-1 rounded-full text-xs whitespace-nowrap font-bold">Todos</button>
-          <button type="button" onclick="setMovFilter('PENDIENTES')" id="mf-PENDIENTES" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Por vencer</button>
-          <button type="button" onclick="setMovFilter('INGRESOS')" id="mf-INGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Ingresos</button>
-          <button type="button" onclick="setMovFilter('EGRESOS')" id="mf-EGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Salidas</button>
-          <button type="button" onclick="setMovFilter('CALENDARIO')" id="mf-CALENDARIO" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Calendario</button>
+        <!-- Filtros rápidos: Calendario arriba centrado solo; debajo Todos, Deudas, Monedero, Ingresos, Egresos -->
+        <div class="space-y-2">
+          <div class="flex justify-center">
+            <button type="button" onclick="setMovFilter('CALENDARIO')" id="mf-CALENDARIO" class="c-card border px-5 py-1.5 rounded-full text-xs whitespace-nowrap font-bold c-muted">📅 Calendario</button>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto pb-0.5 justify-start sm:justify-center">
+            <button type="button" onclick="setMovFilter('TODOS')" id="mf-TODOS" class="c-accent-bg px-3 py-1 rounded-full text-xs whitespace-nowrap font-bold">Todos</button>
+            <button type="button" onclick="setMovFilter('DEUDAS')" id="mf-DEUDAS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Deudas</button>
+            <button type="button" onclick="setMovFilter('MONEDERO')" id="mf-MONEDERO" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Monedero</button>
+            <button type="button" onclick="setMovFilter('INGRESOS')" id="mf-INGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Ingresos</button>
+            <button type="button" onclick="setMovFilter('EGRESOS')" id="mf-EGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Egresos</button>
+          </div>
         </div>
+
+        <!-- Vista Monedero (vacía por ahora) -->
+        <div id="fin-monedero-wrap" class="hidden min-h-[160px]"></div>
 
         <!-- Vista Calendario Mensual de Finanzas -->
         <div id="fin-calendar-wrap" class="hidden space-y-3">
           <div class="c-card border rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-3.5">
-              <label class="flex items-center gap-1.5 cursor-pointer font-bold fcal-ing">
+              <label class="flex items-center gap-1.5 cursor-pointer font-bold fcal-ing-cash">
                 <input type="checkbox" id="fcal-chk-ing" checked onchange="renderFinCalendar()" class="w-3.5 h-3.5 accent-emerald-500 cursor-pointer" />
                 <span>Ingresos</span>
               </label>
-              <label class="flex items-center gap-1.5 cursor-pointer font-bold fcal-egr">
-                <input type="checkbox" id="fcal-chk-egr" checked onchange="renderFinCalendar()" class="w-3.5 h-3.5 accent-rose-500 cursor-pointer" />
+              <label class="flex items-center gap-1.5 cursor-pointer font-bold fcal-egr-cash">
+                <input type="checkbox" id="fcal-chk-egr" checked onchange="renderFinCalendar()" class="w-3.5 h-3.5 accent-orange-500 cursor-pointer" />
                 <span>Egresos</span>
               </label>
-              <label class="flex items-center gap-1.5 cursor-pointer font-bold fcal-deu">
+              <label class="flex items-center gap-1.5 cursor-pointer font-bold fcal-deu-pend">
                 <input type="checkbox" id="fcal-chk-deu" checked onchange="renderFinCalendar()" class="w-3.5 h-3.5 accent-amber-500 cursor-pointer" />
                 <span>Deudas</span>
               </label>
@@ -858,13 +919,15 @@
         <!-- Lista única -->
         <div id="mov-list" class="space-y-2"></div>
 
-        <!-- Leyenda de colores al final de la lista -->
+        <!-- Leyenda de colores al final -->
         <div class="c-card border rounded-xl p-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[10px] c-muted">
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-deuda inline-block"></i> Deuda pendiente</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-deuda-pagada inline-block"></i> Deuda pagada</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-ingreso inline-block"></i> Ingreso</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-salida inline-block"></i> Salida</span>
-          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-neutral inline-block"></i> Tarjetas / Otros</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-deuda inline-block"></i> Deuda</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-expirada inline-block"></i> Expirada</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-deuda-pagada inline-block"></i> Pagada</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-ingreso inline-block"></i> Ingreso Cash</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-egreso inline-block"></i> Egreso Cash</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-card-in inline-block"></i> Ingreso Tarjeta</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border mov-badge-card-out inline-block"></i> Egreso Tarjeta</span>
         </div>
 
       </section>
@@ -873,6 +936,20 @@
   </div>
 
   <!-- ==================== MODALES ==================== -->
+
+  <!-- BURBUJA DETALLE DE DÍA (CALENDARIO FINANZAS) -->
+  <div id="modal-fcal-day" onclick="if(event.target===this) closeModal('modal-fcal-day')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="c-card border w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center pb-2 border-b border-zinc-500/20">
+        <div>
+          <h3 id="fcal-day-title" class="text-sm font-bold">--/--/----</h3>
+          <p id="fcal-day-sub" class="text-[10px] c-muted uppercase">--</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-fcal-day')" class="c-muted text-lg px-1">✕</button>
+      </div>
+      <div id="fcal-day-list" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-0.5"></div>
+    </div>
+  </div>
 
   <!-- MODAL AGREGAR / EDITAR CURSO EN HORARIO -->
   <div id="modal-horario" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
@@ -2011,17 +2088,26 @@
 
     window.setMovFilter = (f) => {
       movFilter = f;
-      ['TODOS', 'INGRESOS', 'EGRESOS', 'PENDIENTES', 'CALENDARIO'].forEach(k => {
+      ['TODOS', 'DEUDAS', 'MONEDERO', 'INGRESOS', 'EGRESOS', 'CALENDARIO'].forEach(k => {
         const el = document.getElementById('mf-' + k);
-        if (el) el.className = (k === f)
-          ? 'c-accent-bg px-3 py-1 rounded-full text-xs whitespace-nowrap font-bold'
-          : 'c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted';
+        if (!el) return;
+        if (k === 'CALENDARIO') {
+          el.className = (k === f)
+            ? 'c-accent-bg px-5 py-1.5 rounded-full text-xs whitespace-nowrap font-bold'
+            : 'c-card border px-5 py-1.5 rounded-full text-xs whitespace-nowrap font-bold c-muted';
+        } else {
+          el.className = (k === f)
+            ? 'c-accent-bg px-3 py-1 rounded-full text-xs whitespace-nowrap font-bold'
+            : 'c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted';
+        }
       });
       const isCal = f === 'CALENDARIO';
+      const isMon = f === 'MONEDERO';
       document.getElementById('fin-calendar-wrap').classList.toggle('hidden', !isCal);
-      document.getElementById('mov-list').classList.toggle('hidden', isCal);
+      document.getElementById('fin-monedero-wrap').classList.toggle('hidden', !isMon);
+      document.getElementById('mov-list').classList.toggle('hidden', isCal || isMon);
       if (isCal) window.renderFinCalendar();
-      else renderMovimientos();
+      else if (!isMon) renderMovimientos();
     };
 
     document.getElementById('form-movimiento').addEventListener('submit', async (e) => {
@@ -3451,10 +3537,16 @@
       }
     };
 
+    function isCardTipo(tipo) {
+      return tipo.includes('IO') || tipo.includes('BCP') || tipo.includes('RIPLEY');
+    }
+
     function getMovBadgeClass(tipo, isPaid) {
-      // Tarjetas (IO, BCP, RIPLEY) y Compra pendiente -> en blanco/neutro por ahora
-      if (tipo.includes('IO') || tipo.includes('BCP') || tipo.includes('RIPLEY') || tipo === 'COMPRA PENDIENTE') {
-        return 'mov-badge-neutral';
+      if (isCardTipo(tipo)) {
+        return tipo.startsWith('INGRESO') ? 'mov-badge-card-in' : 'mov-badge-card-out';
+      }
+      if (tipo === 'COMPRA PENDIENTE') {
+        return isPaid ? 'mov-badge-deuda-pagada' : 'mov-badge-deuda';
       }
       if (tipo === 'DEUDA POR CANCELAR') {
         return isPaid ? 'mov-badge-deuda-pagada' : 'mov-badge-deuda';
@@ -3462,7 +3554,7 @@
       if (tipo.startsWith('INGRESO')) {
         return 'mov-badge-ingreso';
       }
-      return 'mov-badge-salida';
+      return 'mov-badge-egreso';
     }
 
     function isDateExpired(iso, isPaid) {
@@ -3620,7 +3712,7 @@
         const bPaid = isPaidDebt(b);
         if (aPaid !== bPaid) return aPaid ? 1 : -1;
 
-        if (movFilter === 'PENDIENTES' && !aPaid && !bPaid) {
+        if (movFilter === 'DEUDAS' && !aPaid && !bPaid) {
           return (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99');
         }
         return (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99') || (a.createdAt - b.createdAt);
@@ -3629,7 +3721,7 @@
       const filtrados = unified.filter(item => {
         if (movFilter === 'INGRESOS') return item.kind === 'mov' && item.tipo.startsWith('INGRESO');
         if (movFilter === 'EGRESOS') return item.kind === 'mov' && (item.tipo.startsWith('EGRESO') || item.tipo.startsWith('SALIDA'));
-        if (movFilter === 'PENDIENTES') return item.kind === 'deuda_cuotas' || item.tipo === 'DEUDA POR CANCELAR' || item.tipo === 'COMPRA PENDIENTE';
+        if (movFilter === 'DEUDAS') return item.kind === 'deuda_cuotas' || item.tipo === 'DEUDA POR CANCELAR' || item.tipo === 'COMPRA PENDIENTE';
         return true;
       });
 
@@ -3640,7 +3732,7 @@
           const pct = item.totalCuotas ? Math.round((item.pagadas / item.totalCuotas) * 100) : 0;
           const dueTxt = getDueLabel(item.proxFecha, item.pagado);
           const expired = isDateExpired(item.proxFecha, item.pagado);
-          const dueBadgeCls = expired ? 'mov-badge-salida' : badgeCls;
+          const dueBadgeCls = expired ? 'mov-badge-expirada' : badgeCls;
           return `
             <div onclick="openDeudaModal('${item.id}')" class="c-card border rounded-xl p-3 space-y-2 cursor-pointer hover:opacity-95 transition ${item.pagado ? 'opacity-65' : ''}">
               <div class="flex items-center justify-between gap-2">
@@ -3665,15 +3757,17 @@
 
         const isDeuda = item.tipo === 'DEUDA POR CANCELAR';
         const isPend = isDeuda || item.tipo === 'COMPRA PENDIENTE';
+        const isCard = isCardTipo(item.tipo);
         const isIn = item.tipo.startsWith('INGRESO');
         const isSal = item.tipo === 'EGRESO INMEDIATO' || item.tipo.startsWith('SALIDA');
         let amountCls = '';
-        if (isIn) amountCls = 'text-emerald-400';
-        else if (isSal) amountCls = 'text-rose-400';
-        else if (isDeuda) amountCls = item.pagado ? 'c-dim' : 'text-amber-400';
+        if (isCard) amountCls = isIn ? 'fcal-ing-card' : 'fcal-egr-card';
+        else if (isIn) amountCls = 'fcal-ing-cash';
+        else if (isSal) amountCls = 'fcal-egr-cash';
+        else if (isPend) amountCls = item.pagado ? 'fcal-deu-paid' : 'fcal-deu-pend';
 
         const badgeLabel = isDeuda ? getDueLabel(item.fecha, item.pagado) : item.tipo;
-        const directBadgeCls = (isDeuda && isDateExpired(item.fecha, item.pagado)) ? 'mov-badge-salida' : badgeCls;
+        const directBadgeCls = (isDeuda && isDateExpired(item.fecha, item.pagado)) ? 'mov-badge-expirada' : badgeCls;
 
         return `
           <div class="c-card border rounded-xl p-3 flex items-center justify-between gap-2 ${item.pagado ? 'opacity-65' : ''}">
@@ -3700,6 +3794,28 @@
 
     // ==================== CALENDARIO MENSUAL DE FINANZAS ====================
     const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    let lastCalendarDayItems = {};
+
+    window.openFinCalendarDay = (iso) => {
+      const items = lastCalendarDayItems[iso] || [];
+      if (!items.length) return;
+      document.getElementById('fcal-day-title').textContent = fmtDate(iso);
+      document.getElementById('fcal-day-sub').textContent = getDiaSemana(iso);
+
+      document.getElementById('fcal-day-list').innerHTML = items.map(it => {
+        const clickAct = it.kind === 'deuda_cuotas'
+          ? `closeModal('modal-fcal-day'); openDeudaModal('${it.id}')`
+          : `closeModal('modal-fcal-day'); openEditMov('${it.id}')`;
+        const strike = it.paid ? 'line-through opacity-75' : '';
+        return `
+          <div onclick="${clickAct}" class="c-input border rounded-xl px-3 py-2 flex items-center justify-between gap-2 cursor-pointer hover:opacity-90 transition">
+            <span class="text-xs font-bold leading-snug ${it.colorCls} ${strike}">${it.label}</span>
+            <span class="text-xs font-extrabold whitespace-nowrap ${it.colorCls} ${strike}">${fmtSoles(it.monto)}</span>
+          </div>`;
+      }).join('');
+
+      document.getElementById('modal-fcal-day').classList.remove('hidden');
+    };
 
     window.renderFinCalendar = () => {
       const container = document.getElementById('fin-calendar-months');
@@ -3709,11 +3825,23 @@
       const showEgr = document.getElementById('fcal-chk-egr')?.checked ?? true;
       const showDeu = document.getElementById('fcal-chk-deu')?.checked ?? true;
 
-      // Agrupar totales diarios: dateTotals[YYYY-MM-DD] = { ing, egr, deu }
+      // Totales separados por tipo real y lista de items por día para la burbuja
       const dateTotals = {};
+      const dayItems = {};
       const ensureDay = (iso) => {
         if (!iso || iso.length < 10) return null;
-        if (!dateTotals[iso]) dateTotals[iso] = { ing: 0, egr: 0, deu: 0 };
+        if (!dateTotals[iso]) {
+          dateTotals[iso] = {
+            ingCash: 0,
+            ingCard: 0,
+            egrCash: 0,
+            egrCard: 0,
+            deuPend: 0,
+            deuExp: 0,
+            deuPaid: 0
+          };
+          dayItems[iso] = [];
+        }
         return dateTotals[iso];
       };
 
@@ -3721,18 +3849,66 @@
         const d = ensureDay(m.fecha);
         if (!d) return;
         const val = Number(m.monto || 0);
-        if (m.tipo.startsWith('INGRESO')) d.ing += val;
-        else if (m.tipo.startsWith('EGRESO') || m.tipo.startsWith('SALIDA')) d.egr += val;
-        else if (m.tipo === 'DEUDA POR CANCELAR' || m.tipo === 'COMPRA PENDIENTE') d.deu += val;
+        const isCard = isCardTipo(m.tipo);
+
+        if (m.tipo.startsWith('INGRESO')) {
+          if (isCard) {
+            d.ingCard += val;
+            if (showIng) dayItems[m.fecha].push({ kind: 'mov', id: m.id, label: m.descripcion, monto: val, colorCls: 'fcal-ing-card', paid: false });
+          } else {
+            d.ingCash += val;
+            if (showIng) dayItems[m.fecha].push({ kind: 'mov', id: m.id, label: m.descripcion, monto: val, colorCls: 'fcal-ing-cash', paid: false });
+          }
+        } else if (m.tipo.startsWith('EGRESO') || m.tipo.startsWith('SALIDA')) {
+          if (isCard) {
+            d.egrCard += val;
+            if (showEgr) dayItems[m.fecha].push({ kind: 'mov', id: m.id, label: m.descripcion, monto: val, colorCls: 'fcal-egr-card', paid: false });
+          } else {
+            d.egrCash += val;
+            if (showEgr) dayItems[m.fecha].push({ kind: 'mov', id: m.id, label: m.descripcion, monto: val, colorCls: 'fcal-egr-cash', paid: false });
+          }
+        } else if (m.tipo === 'DEUDA POR CANCELAR' || m.tipo === 'COMPRA PENDIENTE') {
+          const paid = !!m.pagado;
+          const exp = !paid && m.tipo === 'DEUDA POR CANCELAR' && isDateExpired(m.fecha, false);
+          if (paid) d.deuPaid += val;
+          else if (exp) d.deuExp += val;
+          else d.deuPend += val;
+
+          if (showDeu) {
+            const colorCls = paid ? 'fcal-deu-paid' : (exp ? 'fcal-deu-exp' : 'fcal-deu-pend');
+            dayItems[m.fecha].push({ kind: 'mov', id: m.id, label: m.descripcion, monto: val, colorCls, paid });
+          }
+        }
       });
 
       deudas.forEach(de => {
-        (de.cuotas || []).forEach(c => {
+        const cuotas = de.cuotas || [];
+        const totalN = cuotas.length;
+        cuotas.forEach(c => {
           const d = ensureDay(c.fecha);
           if (!d) return;
-          d.deu += Number(c.monto || 0);
+          const val = Number(c.monto || 0);
+          const paid = !!c.pagada;
+          const exp = !paid && isDateExpired(c.fecha, false);
+          if (paid) d.deuPaid += val;
+          else if (exp) d.deuExp += val;
+          else d.deuPend += val;
+
+          if (showDeu) {
+            const colorCls = paid ? 'fcal-deu-paid' : (exp ? 'fcal-deu-exp' : 'fcal-deu-pend');
+            dayItems[c.fecha].push({
+              kind: 'deuda_cuotas',
+              id: de.id,
+              label: `${de.nombre} (${c.numero}/${totalN})`,
+              monto: val,
+              colorCls,
+              paid
+            });
+          }
         });
       });
+
+      lastCalendarDayItems = dayItems;
 
       const allDates = Object.keys(dateTotals).sort();
       const rangeLbl = document.getElementById('fcal-range-label');
@@ -3753,7 +3929,6 @@
       while ((curY < maxY || (curY === maxY && curM <= maxM)) && safety < 120) {
         safety++;
         const daysInMonth = new Date(curY, curM, 0).getDate();
-        // Lunes = 0 ... Domingo = 6
         const firstDow = (new Date(curY, curM - 1, 1).getDay() + 6) % 7;
 
         let rows = '<tr>';
@@ -3767,26 +3942,36 @@
           const iso = `${curY}-${String(curM).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
           const tot = dateTotals[iso];
           const isToday = iso === todayISO;
+          const hasVisible = (dayItems[iso] || []).length > 0;
 
           let numsHtml = '';
-          const tipParts = [];
           if (tot) {
-            if (showDeu && tot.deu > 0) {
-              numsHtml += `<div class="fcal-deu font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.deu)}</div>`;
-              tipParts.push(`Deudas: ${fmtSoles(tot.deu)}`);
+            if (showDeu && tot.deuExp > 0) {
+              numsHtml += `<div class="fcal-deu-exp font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.deuExp)}</div>`;
             }
-            if (showIng && tot.ing > 0) {
-              numsHtml += `<div class="fcal-ing font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.ing)}</div>`;
-              tipParts.push(`Ingresos: ${fmtSoles(tot.ing)}`);
+            if (showDeu && tot.deuPend > 0) {
+              numsHtml += `<div class="fcal-deu-pend font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.deuPend)}</div>`;
             }
-            if (showEgr && tot.egr > 0) {
-              numsHtml += `<div class="fcal-egr font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.egr)}</div>`;
-              tipParts.push(`Egresos: ${fmtSoles(tot.egr)}`);
+            if (showDeu && tot.deuPaid > 0) {
+              numsHtml += `<div class="fcal-deu-paid font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.deuPaid)}</div>`;
+            }
+            if (showIng && tot.ingCash > 0) {
+              numsHtml += `<div class="fcal-ing-cash font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.ingCash)}</div>`;
+            }
+            if (showIng && tot.ingCard > 0) {
+              numsHtml += `<div class="fcal-ing-card font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.ingCard)}</div>`;
+            }
+            if (showEgr && tot.egrCash > 0) {
+              numsHtml += `<div class="fcal-egr-cash font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.egrCash)}</div>`;
+            }
+            if (showEgr && tot.egrCard > 0) {
+              numsHtml += `<div class="fcal-egr-card font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.egrCard)}</div>`;
             }
           }
 
+          const clickAttr = hasVisible ? `onclick="openFinCalendarDay('${iso}')"` : '';
           rows += `
-            <td title="${fmtDate(iso)}${tipParts.length ? ' · ' + tipParts.join(' | ') : ''}" class="fcal-cell ${isToday ? 'fcal-today' : ''}">
+            <td ${clickAttr} class="fcal-cell ${hasVisible ? 'fcal-cell-has' : ''} ${isToday ? 'fcal-today' : ''}">
               <div class="text-[9px] sm:text-[11px] font-bold ${isToday ? 'c-accent-text' : 'c-dim'} leading-none mb-1">${day}</div>
               <div class="space-y-0.5">${numsHtml}</div>
             </td>`;

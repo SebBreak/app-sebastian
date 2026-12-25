@@ -353,6 +353,38 @@
       margin-top: 1px !important;
     }
 
+    /* ==================== CALENDARIO FINANZAS ==================== */
+    .fcal-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .fcal-cell {
+      vertical-align: top;
+      border: 1px solid rgba(113, 113, 122, 0.22);
+      height: 58px;
+      padding: 2px 3px;
+    }
+    @media (min-width: 768px) {
+      .fcal-cell {
+        height: 82px;
+        padding: 4px 6px;
+      }
+    }
+    .fcal-today {
+      box-shadow: inset 0 0 0 2px var(--accent);
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+    body.theme-pastel .fcal-today {
+      background-color: rgba(244, 63, 94, 0.08);
+    }
+    .fcal-ing { color: #34d399; }
+    .fcal-egr { color: #f87171; }
+    .fcal-deu { color: #fbbf24; }
+    body.theme-pastel .fcal-ing { color: #059669; }
+    body.theme-pastel .fcal-egr { color: #dc2626; }
+    body.theme-pastel .fcal-deu { color: #d97706; }
+
     /* Scrollbar sutil */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -798,9 +830,32 @@
           <button type="button" onclick="setMovFilter('PENDIENTES')" id="mf-PENDIENTES" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Por vencer</button>
           <button type="button" onclick="setMovFilter('INGRESOS')" id="mf-INGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Ingresos</button>
           <button type="button" onclick="setMovFilter('EGRESOS')" id="mf-EGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Salidas</button>
+          <button type="button" onclick="setMovFilter('CALENDARIO')" id="mf-CALENDARIO" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Calendario</button>
         </div>
 
-        <!-- Lista única (próximos a vencer arriba) -->
+        <!-- Vista Calendario Mensual de Finanzas -->
+        <div id="fin-calendar-wrap" class="hidden space-y-3">
+          <div class="c-card border rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-3.5">
+              <label class="flex items-center gap-1.5 cursor-pointer font-bold fcal-ing">
+                <input type="checkbox" id="fcal-chk-ing" checked onchange="renderFinCalendar()" class="w-3.5 h-3.5 accent-emerald-500 cursor-pointer" />
+                <span>Ingresos</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer font-bold fcal-egr">
+                <input type="checkbox" id="fcal-chk-egr" checked onchange="renderFinCalendar()" class="w-3.5 h-3.5 accent-rose-500 cursor-pointer" />
+                <span>Egresos</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer font-bold fcal-deu">
+                <input type="checkbox" id="fcal-chk-deu" checked onchange="renderFinCalendar()" class="w-3.5 h-3.5 accent-amber-500 cursor-pointer" />
+                <span>Deudas</span>
+              </label>
+            </div>
+            <span id="fcal-range-label" class="text-[10px] c-dim">--</span>
+          </div>
+          <div id="fin-calendar-months" class="space-y-4"></div>
+        </div>
+
+        <!-- Lista única -->
         <div id="mov-list" class="space-y-2"></div>
 
         <!-- Leyenda de colores al final de la lista -->
@@ -1662,7 +1717,21 @@
     let selectedMallaCode = null;
     let selectedMallaCiclos = new Set();
 
-    const fmtSoles = (num) => `S/ ${Number(num || 0).toFixed(2).replace('.', ',')}`;
+    const fmtSoles = (num) => {
+      const n = Number(num || 0);
+      const abs = Math.abs(n).toFixed(2).replace('.', ',');
+      return n < 0 ? `-S/ ${abs}` : `S/ ${abs}`;
+    };
+    const fmtCompactNum = (num) => {
+      const n = Number(num || 0);
+      if (Math.abs(n - Math.round(n)) < 0.005) return String(Math.round(n));
+      return n.toFixed(2).replace('.', ',');
+    };
+    function getLocalDateTimeStr() {
+      const now = new Date();
+      const pad = (v) => String(v).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
     const fmtNum = (num) => Number(num || 0).toFixed(2).replace('.', ',');
     const userCol = (name) => collection(db, 'users', currentUid, name);
     const userDoc = (colName, id) => doc(db, 'users', currentUid, colName, id);
@@ -1942,13 +2011,17 @@
 
     window.setMovFilter = (f) => {
       movFilter = f;
-      ['TODOS', 'INGRESOS', 'EGRESOS', 'PENDIENTES'].forEach(k => {
+      ['TODOS', 'INGRESOS', 'EGRESOS', 'PENDIENTES', 'CALENDARIO'].forEach(k => {
         const el = document.getElementById('mf-' + k);
         if (el) el.className = (k === f)
           ? 'c-accent-bg px-3 py-1 rounded-full text-xs whitespace-nowrap font-bold'
           : 'c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted';
       });
-      renderMovimientos();
+      const isCal = f === 'CALENDARIO';
+      document.getElementById('fin-calendar-wrap').classList.toggle('hidden', !isCal);
+      document.getElementById('mov-list').classList.toggle('hidden', isCal);
+      if (isCal) window.renderFinCalendar();
+      else renderMovimientos();
     };
 
     document.getElementById('form-movimiento').addEventListener('submit', async (e) => {
@@ -2027,7 +2100,18 @@
     window.toggleCuota = async (deudaId, idx) => {
       const d = deudas.find(x => x.id === deudaId);
       if (!d) return;
-      const nuevas = d.cuotas.map((c, i) => i === idx ? { ...c, pagada: !c.pagada } : c);
+      const nowTs = Date.now();
+      const nowLocal = getLocalDateTimeStr();
+      const nuevas = d.cuotas.map((c, i) => {
+        if (i !== idx) return c;
+        const nextPaid = !c.pagada;
+        return {
+          ...c,
+          pagada: nextPaid,
+          paidAt: nextPaid ? nowTs : null,
+          paidAtLocal: nextPaid ? nowLocal : null
+        };
+      });
       await updateDoc(userDoc('deudas', deudaId), { cuotas: nuevas });
     };
 
@@ -2065,7 +2149,14 @@
 
     window.toggleTurnoEstado = async (id, est) => { await updateDoc(userDoc('turnos', id), { estado: est === 'COBRADO' ? 'POR COBRAR' : 'COBRADO' }); };
     window.deleteDocItem = async (col, id) => { if (confirm('¿Eliminar este registro?')) await deleteDoc(userDoc(col, id)); };
-    window.toggleMovPagado = async (id, val) => { await updateDoc(userDoc('movimientos', id), { pagado: !val }); };
+    window.toggleMovPagado = async (id, val) => {
+      const nextPaid = !val;
+      await updateDoc(userDoc('movimientos', id), {
+        pagado: nextPaid,
+        paidAt: nextPaid ? Date.now() : null,
+        paidAtLocal: nextPaid ? getLocalDateTimeStr() : null
+      });
+    };
 
     // ==================== UARM: CICLOS, NOTAS (ENTEROS) Y ASISTENCIAS ====================
     function calcNotaCurso(c) {
@@ -3059,6 +3150,72 @@
       if (!document.getElementById('tab-finanzas').classList.contains('hidden') && window.renderDebtTreemap) window.renderDebtTreemap();
     });
 
+    // ==================== CÁLCULO DE SALDOS (MONEDERO UNIVERSAL CASH) ====================
+    function calcFinanzasBalances() {
+      let accInm = 0, accBcp = 0, accIo = 0, accRipley = 0, deudasMov = 0, deudasCuotasRestante = 0;
+
+      // Día 0: timestamp del primer INGRESO INMEDIATO registrado
+      let dayZeroTs = null;
+      movimientos.forEach(m => {
+        if (m.tipo === 'INGRESO INMEDIATO' && m.createdAt) {
+          if (dayZeroTs === null || m.createdAt < dayZeroTs) dayZeroTs = m.createdAt;
+        }
+      });
+
+      movimientos.forEach(m => {
+        const val = Number(m.monto || 0);
+        if (m.tipo === 'INGRESO INMEDIATO') accInm += val;
+        if (m.tipo === 'EGRESO INMEDIATO') accInm -= val;
+        if (m.tipo === 'INGRESO BCP') accBcp += val;
+        if (m.tipo === 'SALIDA BCP') accBcp -= val;
+        if (m.tipo === 'INGRESO IO') accIo += val;
+        if (m.tipo === 'SALIDA IO') accIo -= val;
+        if (m.tipo === 'INGRESO RIPLEY') accRipley += val;
+        if (m.tipo === 'SALIDA RIPLEY') accRipley -= val;
+        if (m.tipo === 'DEUDA POR CANCELAR') {
+          if (!m.pagado) {
+            deudasMov += val;
+          } else {
+            // Descontar del cash si fue marcada pagada desde el Día 0 en adelante,
+            // o si es el pago ya realizado hoy de PRÉSTAMO SOLDINERO antes de activar paidAt
+            const isPaidAfterDayZero = m.paidAt && (!dayZeroTs || m.paidAt >= dayZeroTs);
+            const isLegacyTodaySoldinero = !m.paidAt && currentUsername === 'sebastian' && (m.descripcion || '').toUpperCase().includes('SOLDINERO');
+            if (isPaidAfterDayZero || isLegacyTodaySoldinero) {
+              accInm -= val;
+            }
+          }
+        }
+      });
+
+      deudas.forEach(d => {
+        const isDoctorSol = (d.nombre || '').toUpperCase().includes('DOCTORSOL');
+        (d.cuotas || []).forEach(c => {
+          const val = Number(c.monto || 0);
+          if (!c.pagada) {
+            deudasCuotasRestante += val;
+          } else {
+            // Descontar del cash si fue marcada pagada desde el Día 0 en adelante,
+            // o si es la cuota #3 (25/12/2026) de PRESTAMO DOCTORSOL pagada hoy
+            const isPaidAfterDayZero = c.paidAt && (!dayZeroTs || c.paidAt >= dayZeroTs);
+            const isLegacyTodayDoctorSol = !c.paidAt && currentUsername === 'sebastian' && isDoctorSol && c.fecha === '2026-12-25';
+            if (isPaidAfterDayZero || isLegacyTodayDoctorSol) {
+              accInm -= val;
+            }
+          }
+        });
+      });
+
+      return {
+        accInm,
+        accBcp,
+        accIo,
+        accRipley,
+        deudasMov,
+        deudasCuotasRestante,
+        deudaTotal: deudasCuotasRestante + deudasMov
+      };
+    }
+
     // ==================== RENDER GENERAL ====================
     function renderAll() {
       // 1. Trabajo
@@ -3070,37 +3227,31 @@
         if (t.estado === 'COBRADO') gruposPago[t.fechaPago].cobrado += t.total; else gruposPago[t.fechaPago].porCobrar += t.total;
       });
 
-      // 2. Movimientos
-      let accInm = 0, accBcp = 0, accIo = 0, accRipley = 0, deudasMov = 0;
-      movimientos.forEach(m => {
-        const val = Number(m.monto || 0);
-        if (m.tipo === 'INGRESO INMEDIATO') accInm += val;
-        if (m.tipo === 'EGRESO INMEDIATO') accInm -= val;
-        if (m.tipo === 'INGRESO BCP') accBcp += val;
-        if (m.tipo === 'SALIDA BCP') accBcp -= val;
-        if (m.tipo === 'INGRESO IO') accIo += val;
-        if (m.tipo === 'SALIDA IO') accIo -= val;
-        if (m.tipo === 'INGRESO RIPLEY') accRipley += val;
-        if (m.tipo === 'SALIDA RIPLEY') accRipley -= val;
-        if (m.tipo === 'DEUDA POR CANCELAR' && !m.pagado) deudasMov += val;
-      });
-
-      // 3. Deudas en cuotas
-      let deudasCuotasRestante = 0;
-      deudas.forEach(d => (d.cuotas || []).forEach(c => { if (!c.pagada) deudasCuotasRestante += Number(c.monto || 0); }));
-
+      // 2 & 3. Movimientos + Deudas (Monedero universal Cash desde Día 0)
+      const bal = calcFinanzasBalances();
+      const { accInm, accBcp, accIo, accRipley, deudaTotal } = bal;
       const dispTotal = accInm;
-      document.getElementById('kpi-disponible').textContent = fmtSoles(dispTotal);
+
+      const kpiDispEl = document.getElementById('kpi-disponible');
+      kpiDispEl.textContent = fmtSoles(dispTotal);
+      kpiDispEl.className = `text-xl lg:text-2xl font-bold mt-1 ${dispTotal < 0 ? 'text-rose-500' : 'c-accent-text'}`;
+
       document.getElementById('kpi-por-cobrar').textContent = fmtSoles(porCobrar);
       document.getElementById('kpi-cobrado-sub').textContent = `Cobrado: ${fmtSoles(cobrado)}`;
-      document.getElementById('kpi-deudas').textContent = fmtSoles(deudasCuotasRestante + deudasMov);
-      const deudaTotal = deudasCuotasRestante + deudasMov;
-      document.getElementById('acc-inmediato').textContent = fmtSoles(accInm);
+      document.getElementById('kpi-deudas').textContent = fmtSoles(deudaTotal);
+
+      const accInmEl = document.getElementById('acc-inmediato');
+      accInmEl.textContent = fmtSoles(accInm);
+      accInmEl.className = `font-semibold ${accInm < 0 ? 'text-rose-500' : ''}`;
+
       document.getElementById('acc-bcp').textContent = fmtSoles(accBcp);
       document.getElementById('acc-io').textContent = fmtSoles(accIo);
       document.getElementById('acc-ripley').textContent = fmtSoles(accRipley);
       document.getElementById('fin-sum-debo').textContent = fmtSoles(deudaTotal);
-      document.getElementById('fin-sum-disp').textContent = fmtSoles(dispTotal);
+
+      const finDispEl = document.getElementById('fin-sum-disp');
+      finDispEl.textContent = fmtSoles(dispTotal);
+      finDispEl.className = `text-sm font-bold ${dispTotal < 0 ? 'text-rose-400' : 'c-accent-text'}`;
       document.getElementById('fin-acc-bcp').textContent = fmtSoles(accBcp);
       document.getElementById('fin-acc-io').textContent = fmtSoles(accIo);
       document.getElementById('fin-acc-rip').textContent = fmtSoles(accRipley);
@@ -3200,21 +3351,7 @@
     // ==================== EXPORTAR FINANZAS (.TXT Y COPIAR) ====================
     function buildFinanzasExportText() {
       const isDio = currentUsername === 'dionila';
-      let accInm = 0, accBcp = 0, accIo = 0, accRipley = 0, deudasMov = 0;
-      movimientos.forEach(m => {
-        const val = Number(m.monto || 0);
-        if (m.tipo === 'INGRESO INMEDIATO') accInm += val;
-        if (m.tipo === 'EGRESO INMEDIATO') accInm -= val;
-        if (m.tipo === 'INGRESO BCP') accBcp += val;
-        if (m.tipo === 'SALIDA BCP') accBcp -= val;
-        if (m.tipo === 'INGRESO IO') accIo += val;
-        if (m.tipo === 'SALIDA IO') accIo -= val;
-        if (m.tipo === 'INGRESO RIPLEY') accRipley += val;
-        if (m.tipo === 'SALIDA RIPLEY') accRipley -= val;
-        if (m.tipo === 'DEUDA POR CANCELAR' && !m.pagado) deudasMov += val;
-      });
-      let deudasCuotasRest = 0;
-      deudas.forEach(d => (d.cuotas || []).forEach(c => { if (!c.pagada) deudasCuotasRest += Number(c.monto || 0); }));
+      const { accInm, accBcp, accIo, accRipley, deudaTotal } = calcFinanzasBalances();
 
       const lines = [];
       lines.push(`=== REPORTE DE FINANZAS (${currentUsername.toUpperCase()}) ===`);
@@ -3222,7 +3359,7 @@
       lines.push('');
       lines.push('--- RESUMEN ---');
       lines.push(`Disponible (Cash): ${fmtSoles(accInm)}`);
-      lines.push(`Debo Total: ${fmtSoles(deudasCuotasRest + deudasMov)}`);
+      lines.push(`Debo Total: ${fmtSoles(deudaTotal)}`);
       if (!isDio) {
         lines.push(`Tarjeta BCP: ${fmtSoles(accBcp)}`);
         lines.push(`Tarjeta iO: ${fmtSoles(accIo)}`);
@@ -3487,7 +3624,6 @@
           return (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99');
         }
         return (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99') || (a.createdAt - b.createdAt);
-
       });
 
       const filtrados = unified.filter(item => {
@@ -3559,7 +3695,137 @@
           </div>`;
       }).join('') || '<p class="text-xs c-dim text-center py-6">Sin registros en este filtro.</p>';
       if (window.renderDebtTreemap) window.renderDebtTreemap();
+      if (movFilter === 'CALENDARIO' && window.renderFinCalendar) window.renderFinCalendar();
     }
+
+    // ==================== CALENDARIO MENSUAL DE FINANZAS ====================
+    const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    window.renderFinCalendar = () => {
+      const container = document.getElementById('fin-calendar-months');
+      if (!container) return;
+
+      const showIng = document.getElementById('fcal-chk-ing')?.checked ?? true;
+      const showEgr = document.getElementById('fcal-chk-egr')?.checked ?? true;
+      const showDeu = document.getElementById('fcal-chk-deu')?.checked ?? true;
+
+      // Agrupar totales diarios: dateTotals[YYYY-MM-DD] = { ing, egr, deu }
+      const dateTotals = {};
+      const ensureDay = (iso) => {
+        if (!iso || iso.length < 10) return null;
+        if (!dateTotals[iso]) dateTotals[iso] = { ing: 0, egr: 0, deu: 0 };
+        return dateTotals[iso];
+      };
+
+      movimientos.forEach(m => {
+        const d = ensureDay(m.fecha);
+        if (!d) return;
+        const val = Number(m.monto || 0);
+        if (m.tipo.startsWith('INGRESO')) d.ing += val;
+        else if (m.tipo.startsWith('EGRESO') || m.tipo.startsWith('SALIDA')) d.egr += val;
+        else if (m.tipo === 'DEUDA POR CANCELAR' || m.tipo === 'COMPRA PENDIENTE') d.deu += val;
+      });
+
+      deudas.forEach(de => {
+        (de.cuotas || []).forEach(c => {
+          const d = ensureDay(c.fecha);
+          if (!d) return;
+          d.deu += Number(c.monto || 0);
+        });
+      });
+
+      const allDates = Object.keys(dateTotals).sort();
+      const rangeLbl = document.getElementById('fcal-range-label');
+      if (!allDates.length) {
+        if (rangeLbl) rangeLbl.textContent = 'Sin movimientos';
+        container.innerHTML = '<div class="c-card border rounded-2xl p-6 text-center text-xs c-dim">Registra movimientos o deudas para ver el calendario mensual.</div>';
+        return;
+      }
+
+      const [minY, minM] = allDates[0].split('-').map(Number);
+      const [maxY, maxM] = allDates[allDates.length - 1].split('-').map(Number);
+      if (rangeLbl) rangeLbl.textContent = `${MESES_ES[minM - 1]} ${minY} – ${MESES_ES[maxM - 1]} ${maxY}`;
+
+      let html = '';
+      let curY = minY, curM = minM;
+      let safety = 0;
+
+      while ((curY < maxY || (curY === maxY && curM <= maxM)) && safety < 120) {
+        safety++;
+        const daysInMonth = new Date(curY, curM, 0).getDate();
+        // Lunes = 0 ... Domingo = 6
+        const firstDow = (new Date(curY, curM - 1, 1).getDay() + 6) % 7;
+
+        let rows = '<tr>';
+        for (let i = 0; i < firstDow; i++) {
+          rows += '<td class="fcal-cell opacity-25"></td>';
+        }
+
+        let cellCount = firstDow;
+        for (let day = 1; day <= daysInMonth; day++) {
+          if (cellCount > 0 && cellCount % 7 === 0) rows += '</tr><tr>';
+          const iso = `${curY}-${String(curM).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const tot = dateTotals[iso];
+          const isToday = iso === todayISO;
+
+          let numsHtml = '';
+          const tipParts = [];
+          if (tot) {
+            if (showDeu && tot.deu > 0) {
+              numsHtml += `<div class="fcal-deu font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.deu)}</div>`;
+              tipParts.push(`Deudas: ${fmtSoles(tot.deu)}`);
+            }
+            if (showIng && tot.ing > 0) {
+              numsHtml += `<div class="fcal-ing font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.ing)}</div>`;
+              tipParts.push(`Ingresos: ${fmtSoles(tot.ing)}`);
+            }
+            if (showEgr && tot.egr > 0) {
+              numsHtml += `<div class="fcal-egr font-bold text-[9px] sm:text-xs leading-tight truncate">${fmtCompactNum(tot.egr)}</div>`;
+              tipParts.push(`Egresos: ${fmtSoles(tot.egr)}`);
+            }
+          }
+
+          rows += `
+            <td title="${fmtDate(iso)}${tipParts.length ? ' · ' + tipParts.join(' | ') : ''}" class="fcal-cell ${isToday ? 'fcal-today' : ''}">
+              <div class="text-[9px] sm:text-[11px] font-bold ${isToday ? 'c-accent-text' : 'c-dim'} leading-none mb-1">${day}</div>
+              <div class="space-y-0.5">${numsHtml}</div>
+            </td>`;
+          cellCount++;
+        }
+
+        while (cellCount % 7 !== 0) {
+          rows += '<td class="fcal-cell opacity-25"></td>';
+          cellCount++;
+        }
+        rows += '</tr>';
+
+        html += `
+          <div class="c-card border rounded-2xl p-2 sm:p-3 space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider">${MESES_ES[curM - 1]} ${curY}</h3>
+            </div>
+            <table class="fcal-table">
+              <thead>
+                <tr class="text-[10px] sm:text-xs uppercase c-muted border-b border-zinc-500/20">
+                  <th class="py-1.5 text-center font-bold"><span class="sm:hidden">L</span><span class="hidden sm:inline">Lun</span></th>
+                  <th class="py-1.5 text-center font-bold"><span class="sm:hidden">M</span><span class="hidden sm:inline">Mar</span></th>
+                  <th class="py-1.5 text-center font-bold"><span class="sm:hidden">X</span><span class="hidden sm:inline">Mié</span></th>
+                  <th class="py-1.5 text-center font-bold"><span class="sm:hidden">J</span><span class="hidden sm:inline">Jue</span></th>
+                  <th class="py-1.5 text-center font-bold"><span class="sm:hidden">V</span><span class="hidden sm:inline">Vie</span></th>
+                  <th class="py-1.5 text-center font-bold"><span class="sm:hidden">S</span><span class="hidden sm:inline">Sáb</span></th>
+                  <th class="py-1.5 text-center font-bold"><span class="sm:hidden">D</span><span class="hidden sm:inline">Dom</span></th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+
+        curM++;
+        if (curM > 12) { curM = 1; curY++; }
+      }
+
+      container.innerHTML = html;
+    };
 
     function renderDeudaModal() {
       const d = deudas.find(x => x.id === activeDeudaId);

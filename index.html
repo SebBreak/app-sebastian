@@ -3486,7 +3486,8 @@
         if (movFilter === 'PENDIENTES' && !aPaid && !bPaid) {
           return (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99');
         }
-        return (b.fecha || '').localeCompare(a.fecha || '') || (b.createdAt - a.createdAt);
+        return (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99') || (a.createdAt - b.createdAt);
+
       });
 
       const filtrados = unified.filter(item => {

@@ -438,6 +438,39 @@
     body.theme-pastel .fcal-deu-exp  { color: #dc2626; }
     body.theme-pastel .fcal-deu-paid { color: #a1a1aa; }
 
+    /* Botón delgado Agregar Deuda + Botón circular Info (i) */
+    .btn-add-deuda {
+      background-color: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fbbf24;
+    }
+    body.theme-pastel .btn-add-deuda {
+      background-color: #fef3c7;
+      border-color: #d97706;
+      color: #92400e;
+    }
+    .info-icon-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      border: 1px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      font-style: italic;
+      font-family: Georgia, serif;
+      line-height: 1;
+      opacity: 0.72;
+      transition: opacity 0.15s, transform 0.15s;
+      flex-shrink: 0;
+    }
+    .info-icon-btn:hover {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
     /* Scrollbar sutil */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -867,7 +900,7 @@
         <!-- Botón central para abrir el formulario de registro + Exportar TXT / Copiar -->
         <div class="flex gap-2">
           <button type="button" onclick="openAddMovModal()" class="flex-1 c-btn-primary font-bold py-2.5 rounded-xl text-xs shadow-md active:scale-[0.99] transition">
-            + Agregar Movimiento / Deuda
+            + Agregar Movimiento
           </button>
           <button type="button" onclick="exportFinanzasTxt()" title="Descargar resumen completo en .txt" class="c-card border px-3 py-2.5 rounded-xl text-xs font-bold c-accent-text active:scale-95 transition whitespace-nowrap">
             📄 .TXT
@@ -916,6 +949,13 @@
           <div id="fin-calendar-months" class="space-y-4"></div>
         </div>
 
+        <!-- Botón delgado exclusivo para la pestaña Deudas -->
+        <div id="fin-deudas-bar" class="hidden">
+          <button type="button" onclick="openAddDeudaModal()" class="btn-add-deuda border w-full py-1.5 rounded-xl text-xs font-bold active:scale-[0.99] transition">
+            + Agregar Deuda
+          </button>
+        </div>
+
         <!-- Lista única -->
         <div id="mov-list" class="space-y-2"></div>
 
@@ -948,6 +988,127 @@
         <button type="button" onclick="closeModal('modal-fcal-day')" class="c-muted text-lg px-1">✕</button>
       </div>
       <div id="fcal-day-list" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL AGREGAR DEUDA (CON INGRESO AUTOMÁTICO -in + BANCO) -->
+  <div id="modal-add-deuda" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <form id="form-add-deuda" class="c-card border w-full max-w-md rounded-2xl p-4 max-h-[90vh] overflow-y-auto space-y-3.5">
+      <div class="flex justify-between items-center pb-1 border-b border-zinc-500/20">
+        <h2 class="text-sm font-bold text-amber-400">Agregar Deuda</h2>
+        <button type="button" onclick="closeModal('modal-add-deuda')" class="c-muted text-lg px-1">✕</button>
+      </div>
+
+      <!-- Modalidad: Directo o En Cuotas -->
+      <div class="space-y-1.5">
+        <label class="block text-[11px] text-amber-400 font-semibold">Modalidad de Deuda</label>
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl border c-input">
+          <button type="button" id="nd-dm-directo" onclick="setNewDeudaModalidad('directo')" class="py-1.5 rounded-lg text-xs font-bold c-accent-bg">Directo</button>
+          <button type="button" id="nd-dm-cuotas" onclick="setNewDeudaModalidad('cuotas')" class="py-1.5 rounded-lg text-xs font-bold c-muted">En Cuotas</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] c-muted mb-1">Nombre / Acreedor</label>
+        <input type="text" id="nd-desc" placeholder="Ej: Préstamo Raplata, Alquiler..." required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+      </div>
+
+      <!-- Bloque de dinero recibido (genera ingreso cash -in) -->
+      <div class="space-y-2.5 p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5">
+        <p class="text-[10px] font-bold uppercase tracking-wider fcal-ing-cash">Dinero Recibido (entra a Cash como -in)</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] c-muted mb-1">Fecha de ingreso</label>
+            <input type="date" id="nd-fecha-in" class="w-full c-input border rounded-xl px-2.5 py-2 text-xs focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] c-muted mb-1">Monto recibido (S/)</label>
+            <input type="number" step="0.01" id="nd-monto-in" placeholder="0.00 (opcional)" class="w-full c-input border rounded-xl px-2.5 py-2 text-xs focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] c-muted mb-1">Banco / Cuenta donde llegó</label>
+          <input type="text" id="nd-banco" placeholder="Ej: BCP, Yape, Interbank, Efectivo..." class="w-full c-input border rounded-xl px-3 py-2 text-xs focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Bloque de pago: Directo -->
+      <div id="nd-direct-fields" class="grid grid-cols-2 gap-3 pt-1 border-t border-zinc-500/20">
+        <div>
+          <label class="block text-[11px] c-muted mb-1">Fecha de pago</label>
+          <input type="date" id="nd-fecha-pago" class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] c-muted mb-1">Monto a pagar (S/)</label>
+          <input type="number" step="0.01" id="nd-monto-pagar" placeholder="0.00" class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Bloque de pago: En Cuotas -->
+      <div id="nd-cuotas-fields" class="hidden space-y-3 pt-2 border-t border-zinc-500/20">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl border c-input">
+          <button type="button" id="nd-mode-cuota" onclick="setNewDeudaCalcMode('cuota')" class="py-1.5 rounded-lg text-[11px] font-bold c-accent-bg">Valor por Cuota</button>
+          <button type="button" id="nd-mode-total" onclick="setNewDeudaCalcMode('total')" class="py-1.5 rounded-lg text-[11px] font-bold c-muted">Monto Total</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label id="nd-monto-label" class="block text-[11px] c-muted mb-1">Valor cada cuota (S/)</label>
+            <input type="number" step="0.01" id="nd-cuota-val" placeholder="190" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] c-muted mb-1">N° Cuotas</label>
+            <input type="number" id="nd-cuotas-n" value="6" min="1" max="60" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] c-muted mb-1">Periodo</label>
+            <select id="nd-periodo" class="w-full c-input border rounded-xl px-2.5 py-2 text-sm focus:outline-none">
+              <option value="mensual">Mensual</option>
+              <option value="quincenal">Quincenal (15 d)</option>
+              <option value="semanal">Semanal (7 d)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] c-muted mb-1">1er Vencimiento</label>
+            <input type="date" id="nd-vencimiento" class="w-full c-input border rounded-xl px-2 py-2 text-sm focus:outline-none" />
+          </div>
+        </div>
+
+        <button type="button" onclick="generarNewDeudaCuotasProv()" class="w-full c-input border font-bold py-2 rounded-xl text-xs c-accent-text hover:opacity-85">
+          Generar desglose provisional ↓
+        </button>
+
+        <div id="nd-preview-box" class="hidden space-y-2.5 pt-2 border-t border-zinc-500/20">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold">Cuotas provisionales (editables)</span>
+            <span id="nd-preview-total" class="font-bold text-amber-400">Total: S/ 0,00</span>
+          </div>
+          <div id="nd-preview-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+          <button type="button" onclick="addNewDeudaCuotaProv()" class="w-full c-input border py-1.5 rounded-xl text-xs font-semibold">+ Añadir otra cuota</button>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full c-btn-primary font-bold py-2.5 rounded-xl text-sm transition">
+        Agregar Deuda
+      </button>
+    </form>
+  </div>
+
+  <!-- MODAL FLOTANTE DE INFORMACIÓN DE MOVIMIENTO / DEUDA -->
+  <div id="modal-mov-info" onclick="if(event.target===this) closeModal('modal-mov-info')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="c-card border w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-start gap-2 pb-2 border-b border-zinc-500/20">
+        <div>
+          <h3 id="mi-title" class="text-sm font-bold leading-snug">--</h3>
+          <p id="mi-subtitle" class="text-[10px] c-muted uppercase mt-0.5">--</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-mov-info')" class="c-muted text-lg px-1">✕</button>
+      </div>
+      <div id="mi-body" class="space-y-2 text-xs"></div>
+      <div id="mi-actions" class="pt-2 border-t border-zinc-500/20 flex gap-2"></div>
     </div>
   </div>
 
@@ -1729,7 +1890,12 @@
 
     function openFinanzasPreset(tipo) {
       switchTab('finanzas');
-      openAddMovModal(tipo);
+      if (tipo === 'DEUDA POR CANCELAR' && window.openAddDeudaModal) {
+        if (window.setMovFilter) window.setMovFilter('DEUDAS');
+        window.openAddDeudaModal();
+      } else {
+        openAddMovModal(tipo);
+      }
     }
 
     function switchUarmView(view) {
@@ -2103,8 +2269,11 @@
       });
       const isCal = f === 'CALENDARIO';
       const isMon = f === 'MONEDERO';
+      const isDeu = f === 'DEUDAS';
       document.getElementById('fin-calendar-wrap').classList.toggle('hidden', !isCal);
       document.getElementById('fin-monedero-wrap').classList.toggle('hidden', !isMon);
+      const deuBar = document.getElementById('fin-deudas-bar');
+      if (deuBar) deuBar.classList.toggle('hidden', !isDeu);
       document.getElementById('mov-list').classList.toggle('hidden', isCal || isMon);
       if (isCal) window.renderFinCalendar();
       else if (!isMon) renderMovimientos();
@@ -2171,6 +2340,297 @@
       });
       closeModal('modal-edit-mov');
     });
+
+    // ==================== MODAL DEDICADO: AGREGAR DEUDA (+ INGRESO -in) ====================
+    let ndModalidad = 'directo';
+    let ndCalcMode = 'cuota';
+    let ndProvCuotas = [];
+
+    window.openAddDeudaModal = () => {
+      document.getElementById('form-add-deuda').reset();
+      document.getElementById('nd-fecha-in').value = todayISO;
+      document.getElementById('nd-fecha-pago').value = todayISO;
+      document.getElementById('nd-vencimiento').value = todayISO;
+      document.getElementById('nd-cuotas-n').value = '6';
+      ndProvCuotas = [];
+      document.getElementById('nd-preview-box').classList.add('hidden');
+      setNewDeudaModalidad('directo');
+      setNewDeudaCalcMode('cuota');
+      document.getElementById('modal-add-deuda').classList.remove('hidden');
+    };
+
+    window.setNewDeudaModalidad = (mod) => {
+      ndModalidad = mod;
+      const isCuotas = mod === 'cuotas';
+      document.getElementById('nd-dm-directo').className = !isCuotas ? 'py-1.5 rounded-lg text-xs font-bold c-accent-bg' : 'py-1.5 rounded-lg text-xs font-bold c-muted';
+      document.getElementById('nd-dm-cuotas').className = isCuotas ? 'py-1.5 rounded-lg text-xs font-bold c-accent-bg' : 'py-1.5 rounded-lg text-xs font-bold c-muted';
+      document.getElementById('nd-direct-fields').classList.toggle('hidden', isCuotas);
+      document.getElementById('nd-cuotas-fields').classList.toggle('hidden', !isCuotas);
+    };
+
+    window.setNewDeudaCalcMode = (mode) => {
+      ndCalcMode = mode;
+      document.getElementById('nd-mode-cuota').className = mode === 'cuota' ? 'py-1.5 rounded-lg text-[11px] font-bold c-accent-bg' : 'py-1.5 rounded-lg text-[11px] font-bold c-muted';
+      document.getElementById('nd-mode-total').className = mode === 'total' ? 'py-1.5 rounded-lg text-[11px] font-bold c-accent-bg' : 'py-1.5 rounded-lg text-[11px] font-bold c-muted';
+      document.getElementById('nd-monto-label').textContent = mode === 'cuota' ? 'Valor cada cuota (S/)' : 'Monto Total (S/)';
+      document.getElementById('nd-cuota-val').placeholder = mode === 'cuota' ? '190' : '1140';
+    };
+
+    window.generarNewDeudaCuotasProv = () => {
+      const val = parseFloat(document.getElementById('nd-cuota-val').value) || 0;
+      const n = parseInt(document.getElementById('nd-cuotas-n').value) || 1;
+      const periodo = document.getElementById('nd-periodo').value;
+      const startISO = document.getElementById('nd-vencimiento').value || todayISO;
+      if (val <= 0) return alert('Ingresa un monto válido para las cuotas.');
+
+      ndProvCuotas = [];
+      if (ndCalcMode === 'cuota') {
+        for (let i = 0; i < n; i++) {
+          ndProvCuotas.push({ numero: i + 1, fecha: addPeriodToISO(startISO, i, periodo), monto: Number(val.toFixed(2)), pagada: false });
+        }
+      } else {
+        const base = Number((val / n).toFixed(2));
+        for (let i = 0; i < n; i++) {
+          const monto = i === n - 1 ? Number((val - base * (n - 1)).toFixed(2)) : base;
+          ndProvCuotas.push({ numero: i + 1, fecha: addPeriodToISO(startISO, i, periodo), monto, pagada: false });
+        }
+      }
+      renderNewDeudaProv();
+      document.getElementById('nd-preview-box').classList.remove('hidden');
+    };
+
+    function renderNewDeudaProv() {
+      const total = ndProvCuotas.reduce((a, c) => a + Number(c.monto || 0), 0);
+      document.getElementById('nd-preview-total').textContent = `Total: ${fmtSoles(total)}`;
+      document.getElementById('nd-preview-list').innerHTML = ndProvCuotas.map((c, idx) => `
+        <div class="c-input border rounded-xl p-2 flex items-center gap-1.5 text-xs">
+          <span class="font-bold c-muted w-6">#${idx + 1}</span>
+          <input type="date" value="${c.fecha}" onchange="editNewDeudaProv(${idx}, 'fecha', this.value)" class="c-card border rounded-lg px-2 py-1 text-[11px] flex-1" />
+          <input type="number" step="0.01" value="${c.monto}" onchange="editNewDeudaProv(${idx}, 'monto', this.value)" class="c-card border rounded-lg px-2 py-1 text-[11px] w-20 text-right font-bold" />
+          <button type="button" onclick="removeNewDeudaProv(${idx})" class="c-dim px-1">✕</button>
+        </div>`).join('');
+    }
+
+    window.editNewDeudaProv = (idx, field, val) => {
+      if (!ndProvCuotas[idx]) return;
+      ndProvCuotas[idx][field] = field === 'monto' ? (parseFloat(val) || 0) : val;
+      renderNewDeudaProv();
+    };
+    window.removeNewDeudaProv = (idx) => {
+      ndProvCuotas.splice(idx, 1);
+      ndProvCuotas.forEach((c, i) => c.numero = i + 1);
+      renderNewDeudaProv();
+    };
+    window.addNewDeudaCuotaProv = () => {
+      const last = ndProvCuotas[ndProvCuotas.length - 1];
+      const periodo = document.getElementById('nd-periodo').value;
+      const nextDate = last ? addPeriodToISO(last.fecha, 1, periodo) : todayISO;
+      ndProvCuotas.push({ numero: ndProvCuotas.length + 1, fecha: nextDate, monto: last ? last.monto : 0, pagada: false });
+      renderNewDeudaProv();
+    };
+
+    document.getElementById('form-add-deuda').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUid) return;
+
+      const nombre = document.getElementById('nd-desc').value.trim();
+      if (!nombre) return alert('Escribe el nombre de la deuda.');
+
+      const fechaIngreso = document.getElementById('nd-fecha-in').value || todayISO;
+      const montoRecibido = parseFloat(document.getElementById('nd-monto-in').value) || 0;
+      const banco = document.getElementById('nd-banco').value.trim();
+      const loanGroupId = 'loan_' + Date.now();
+      const nowTs = Date.now();
+
+      if (ndModalidad === 'cuotas') {
+        if (!ndProvCuotas.length) {
+          generarNewDeudaCuotasProv();
+          if (!ndProvCuotas.length) return;
+        }
+        const totalPagar = Number(ndProvCuotas.reduce((a, c) => a + Number(c.monto || 0), 0).toFixed(2));
+        const loanMeta = {
+          loanGroupId,
+          nombre,
+          montoRecibido,
+          fechaIngreso,
+          banco,
+          modalidad: 'cuotas',
+          montoPagarTotal: totalPagar,
+          fechaPago: ndProvCuotas[0]?.fecha || ''
+        };
+
+        await addDoc(userCol('deudas'), {
+          nombre,
+          total: totalPagar,
+          cuotas: ndProvCuotas,
+          banco,
+          loanGroupId,
+          loanMeta,
+          createdAt: nowTs
+        });
+
+        if (montoRecibido > 0) {
+          await addDoc(userCol('movimientos'), {
+            fecha: fechaIngreso,
+            descripcion: `${nombre} -in`,
+            monto: Number(montoRecibido.toFixed(2)),
+            tipo: 'INGRESO INMEDIATO',
+            pagado: false,
+            banco,
+            loanGroupId,
+            loanMeta,
+            createdAt: nowTs
+          });
+        }
+      } else {
+        const fechaPago = document.getElementById('nd-fecha-pago').value || todayISO;
+        const montoPagar = parseFloat(document.getElementById('nd-monto-pagar').value) || 0;
+        if (montoPagar <= 0) return alert('Ingresa el monto a pagar.');
+
+        const loanMeta = {
+          loanGroupId,
+          nombre,
+          montoRecibido,
+          fechaIngreso,
+          banco,
+          modalidad: 'directo',
+          montoPagarTotal: Number(montoPagar.toFixed(2)),
+          fechaPago
+        };
+
+        await addDoc(userCol('movimientos'), {
+          fecha: fechaPago,
+          descripcion: nombre,
+          monto: Number(montoPagar.toFixed(2)),
+          tipo: 'DEUDA POR CANCELAR',
+          pagado: false,
+          banco,
+          loanGroupId,
+          loanMeta,
+          createdAt: nowTs
+        });
+
+        if (montoRecibido > 0) {
+          await addDoc(userCol('movimientos'), {
+            fecha: fechaIngreso,
+            descripcion: `${nombre} -in`,
+            monto: Number(montoRecibido.toFixed(2)),
+            tipo: 'INGRESO INMEDIATO',
+            pagado: false,
+            banco,
+            loanGroupId,
+            loanMeta,
+            createdAt: nowTs
+          });
+        }
+      }
+
+      ndProvCuotas = [];
+      closeModal('modal-add-deuda');
+    });
+
+    // ==================== BURBUJA FLOTANTE DE INFORMACIÓN (i) ====================
+    window.openMovInfoModal = (kind, id) => {
+      let item = null;
+      if (kind === 'deuda_cuotas') item = deudas.find(x => x.id === id);
+      else item = movimientos.find(x => x.id === id);
+      if (!item) return;
+
+      const groupId = item.loanGroupId || item.loanMeta?.loanGroupId || null;
+      const meta = item.loanMeta || null;
+
+      // Buscar registros vinculados en vivo si tiene loanGroupId
+      const linkedCuotasDebt = kind === 'deuda_cuotas'
+        ? item
+        : (groupId ? deudas.find(d => d.loanGroupId === groupId) : null);
+
+      const linkedDirectDebt = (kind === 'mov' && item.tipo === 'DEUDA POR CANCELAR')
+        ? item
+        : (groupId ? movimientos.find(m => m.loanGroupId === groupId && m.tipo === 'DEUDA POR CANCELAR') : null);
+
+      const linkedIncome = (kind === 'mov' && item.tipo === 'INGRESO INMEDIATO' && groupId)
+        ? item
+        : (groupId ? movimientos.find(m => m.loanGroupId === groupId && m.tipo === 'INGRESO INMEDIATO') : null);
+
+      const titleEl = document.getElementById('mi-title');
+      const subEl = document.getElementById('mi-subtitle');
+      const bodyEl = document.getElementById('mi-body');
+      const actEl = document.getElementById('mi-actions');
+
+      const row = (label, value, cls = '') => `
+        <div class="c-input border rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="c-muted">${label}</span>
+          <span class="font-bold text-right ${cls}">${value}</span>
+        </div>`;
+
+      const rows = [];
+      let actionsHtml = `<button type="button" onclick="closeModal('modal-mov-info')" class="flex-1 c-input border py-2 rounded-xl text-xs font-bold">Cerrar</button>`;
+
+      if (meta || linkedCuotasDebt || (linkedDirectDebt && linkedIncome)) {
+        const nombre = meta?.nombre || linkedCuotasDebt?.nombre || linkedDirectDebt?.descripcion || item.descripcion;
+        const montoRec = linkedIncome ? Number(linkedIncome.monto || 0) : Number(meta?.montoRecibido || 0);
+        const fechaIn = linkedIncome ? linkedIncome.fecha : (meta?.fechaIngreso || '');
+        const banco = item.banco || meta?.banco || linkedIncome?.banco || '';
+
+        titleEl.textContent = nombre;
+        subEl.textContent = linkedCuotasDebt ? 'Préstamo / Deuda en Cuotas' : 'Préstamo / Deuda Directa';
+
+        if (montoRec > 0) {
+          rows.push(row('Monto recibido', fmtSoles(montoRec), 'fcal-ing-cash'));
+          if (fechaIn) rows.push(row('Fecha de ingreso', fmtDate(fechaIn)));
+        }
+        if (banco) {
+          rows.push(row('Banco / Cuenta', banco, 'fcal-ing-card'));
+        }
+
+        if (linkedCuotasDebt) {
+          const cuotas = linkedCuotasDebt.cuotas || [];
+          const totalPagar = Number(linkedCuotasDebt.total || 0);
+          const pagadas = cuotas.filter(c => c.pagada).length;
+          const totalPagado = cuotas.filter(c => c.pagada).reduce((a, c) => a + Number(c.monto || 0), 0);
+          const restante = cuotas.filter(c => !c.pagada).reduce((a, c) => a + Number(c.monto || 0), 0);
+          const prox = cuotas.find(c => !c.pagada);
+
+          rows.push(row('Total a pagar', fmtSoles(totalPagar), 'fcal-deu-pend'));
+          if (montoRec > 0 && totalPagar > montoRec) {
+            rows.push(row('Interés / diferencia', fmtSoles(totalPagar - montoRec), 'fcal-egr-cash'));
+          }
+          rows.push(row('Cuotas pagadas', `${pagadas} / ${cuotas.length} (${fmtSoles(totalPagado)})`));
+          rows.push(row('Falta pagar', restante > 0 ? fmtSoles(restante) : 'PAGADA', restante > 0 ? 'fcal-deu-pend' : 'fcal-ing-cash'));
+          if (prox) {
+            rows.push(row('Próximo pago', `${fmtDate(prox.fecha)} (${fmtSoles(prox.monto)})`));
+          }
+
+          actionsHtml = `
+            <button type="button" onclick="closeModal('modal-mov-info'); openDeudaModal('${linkedCuotasDebt.id}')" class="flex-1 c-btn-primary py-2 rounded-xl text-xs font-bold">Ver cuotas →</button>
+            <button type="button" onclick="closeModal('modal-mov-info')" class="px-4 c-input border py-2 rounded-xl text-xs font-bold">Cerrar</button>`;
+        } else if (linkedDirectDebt) {
+          const totalPagar = Number(linkedDirectDebt.monto || 0);
+          const paid = !!linkedDirectDebt.pagado;
+          rows.push(row('Monto a pagar', fmtSoles(totalPagar), paid ? 'fcal-deu-paid' : 'fcal-deu-pend'));
+          if (montoRec > 0 && totalPagar > montoRec) {
+            rows.push(row('Interés / diferencia', fmtSoles(totalPagar - montoRec), 'fcal-egr-cash'));
+          }
+          rows.push(row('Fecha de pago', fmtDate(linkedDirectDebt.fecha)));
+          rows.push(row('Estado', paid ? 'Pagada' : getDueLabel(linkedDirectDebt.fecha, false), paid ? 'fcal-deu-paid' : (isDateExpired(linkedDirectDebt.fecha, false) ? 'fcal-deu-exp' : 'fcal-deu-pend')));
+        }
+      } else {
+        // Movimiento estándar (sin préstamo vinculado)
+        titleEl.textContent = item.descripcion || '--';
+        subEl.textContent = item.tipo || 'Movimiento';
+        rows.push(row('Fecha', fmtDate(item.fecha)));
+        rows.push(row('Monto', fmtSoles(item.monto)));
+        if (item.banco) rows.push(row('Banco / Cuenta', item.banco, 'fcal-ing-card'));
+        if (item.tipo === 'DEUDA POR CANCELAR' || item.tipo === 'COMPRA PENDIENTE') {
+          const paid = !!item.pagado;
+          rows.push(row('Estado', paid ? 'Pagada' : getDueLabel(item.fecha, false), paid ? 'fcal-deu-paid' : (isDateExpired(item.fecha, false) ? 'fcal-deu-exp' : 'fcal-deu-pend')));
+        }
+      }
+
+      bodyEl.innerHTML = rows.join('');
+      actEl.innerHTML = actionsHtml;
+      document.getElementById('modal-mov-info').classList.remove('hidden');
+    };
 
     // Modales de Deudas en Cuotas
     window.openDeudaModal = (id) => { activeDeudaId = id; renderDeudaModal(); document.getElementById('modal-deuda').classList.remove('hidden'); };
@@ -3741,7 +4201,10 @@
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${dueBadgeCls}">${dueTxt}</span>
                     <span class="text-[11px] c-dim">${item.proxFecha ? fmtDate(item.proxFecha) : 'Completada'}</span>
                   </div>
-                  <p class="text-xs font-bold ${item.pagado ? 'line-through c-muted' : ''}">${item.descripcion}</p>
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-xs font-bold ${item.pagado ? 'line-through c-muted' : ''}">${item.descripcion}</p>
+                    <button type="button" onclick="event.stopPropagation(); openMovInfoModal('deuda_cuotas', '${item.id}')" title="Información" class="info-icon-btn c-muted">i</button>
+                  </div>
                 </div>
                 <div class="text-right">
                   <p class="text-sm font-bold ${item.pagado ? 'c-muted' : 'text-amber-400'}">${item.pagado ? 'PAGADA' : fmtSoles(item.proxMonto)}</p>
@@ -3783,6 +4246,7 @@
                 <p class="text-sm font-bold ${amountCls}">${isIn ? '+' : '-'} ${fmtSoles(item.monto)}</p>
                 ${isPend ? `<button type="button" onclick="toggleMovPagado('${item.id}', ${item.pagado})" class="text-[10px] font-semibold ${item.pagado ? 'c-muted underline' : 'text-amber-400 underline'}">${item.pagado ? 'Pagada (desmarcar)' : 'Marcar pagada'}</button>` : ''}
               </div>
+              <button type="button" onclick="openMovInfoModal('mov', '${item.id}')" title="Información" class="info-icon-btn c-muted">i</button>
               <button type="button" onclick="openEditMov('${item.id}')" title="Editar" class="c-muted text-xs px-1 hover:opacity-75">✎</button>
               <button type="button" onclick="deleteDocItem('movimientos', '${item.id}')" class="c-dim text-xs px-1">✕</button>
             </div>

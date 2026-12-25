@@ -471,6 +471,34 @@
       transform: scale(1.08);
     }
 
+    .btn-add-hormiga {
+      background-color: rgba(249, 115, 22, 0.16);
+      border-color: rgba(249, 115, 22, 0.55);
+      color: #fb923c;
+    }
+    body.theme-pastel .btn-add-hormiga {
+      background-color: #ffedd5;
+      border-color: #ea580c;
+      color: #9a3412;
+    }
+    .btn-del-mini {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      background-color: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .btn-del-mini:hover {
+      background-color: rgba(239, 68, 68, 0.30);
+    }
+
     /* Scrollbar sutil */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -554,7 +582,11 @@
 
       <!-- ==================== PESTAÑA 1: RESUMEN ==================== -->
       <section id="tab-resumen" class="space-y-4">
-        <div class="grid grid-cols-4 gap-2 max-w-2xl">
+        <div class="space-y-2 max-w-2xl">
+          <button type="button" onclick="openAddHormigaModal()" class="btn-add-hormiga border w-full rounded-xl py-2 px-3 text-center active:scale-[0.99] transition">
+            <p class="text-xs font-bold">+ Hormiga</p>
+          </button>
+          <div class="grid grid-cols-4 gap-2">
           <button type="button" onclick="switchTab('trabajo')" class="pastel-soft-box bg-emerald-950/60 border border-emerald-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
             <p class="text-xs font-bold text-emerald-400">+ Turno</p>
           </button>
@@ -567,6 +599,7 @@
           <button type="button" onclick="switchTab('uni')" class="pastel-soft-box bg-sky-950/60 border border-sky-800/70 rounded-xl py-2.5 px-1 text-center active:scale-95 transition">
             <p class="text-xs font-bold text-sky-400">+ UARM</p>
           </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -908,6 +941,9 @@
           <button type="button" id="btn-copy-fin" onclick="copyFinanzasTxt()" title="Copiar texto para pegar en Gemini" class="c-card border px-3 py-2.5 rounded-xl text-xs font-bold c-muted active:scale-95 transition whitespace-nowrap">
             📋 Copiar
           </button>
+          <button type="button" id="btn-trash-fin" onclick="openPapeleraModal()" title="Papelera de eliminados" class="c-card border px-2.5 py-2.5 rounded-xl text-xs font-bold c-muted active:scale-95 transition whitespace-nowrap relative">
+            🗑️<span id="trash-count-badge" class="hidden ml-1 text-[10px] text-rose-400 font-extrabold">0</span>
+          </button>
         </div>
 
         <!-- Filtros rápidos: Calendario arriba centrado solo; debajo Todos, Deudas, Monedero, Ingresos, Egresos -->
@@ -918,14 +954,18 @@
           <div class="flex gap-1.5 overflow-x-auto pb-0.5 justify-start sm:justify-center">
             <button type="button" onclick="setMovFilter('TODOS')" id="mf-TODOS" class="c-accent-bg px-3 py-1 rounded-full text-xs whitespace-nowrap font-bold">Todos</button>
             <button type="button" onclick="setMovFilter('DEUDAS')" id="mf-DEUDAS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Deudas</button>
-            <button type="button" onclick="setMovFilter('MONEDERO')" id="mf-MONEDERO" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Monedero</button>
+            <button type="button" onclick="setMovFilter('HORMIGUERO')" id="mf-HORMIGUERO" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Hormiguero</button>
             <button type="button" onclick="setMovFilter('INGRESOS')" id="mf-INGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Ingresos</button>
             <button type="button" onclick="setMovFilter('EGRESOS')" id="mf-EGRESOS" class="c-card border px-3 py-1 rounded-full text-xs whitespace-nowrap c-muted">Egresos</button>
           </div>
         </div>
 
-        <!-- Vista Monedero (vacía por ahora) -->
-        <div id="fin-monedero-wrap" class="hidden min-h-[160px]"></div>
+        <!-- Botón delgado exclusivo para la pestaña Hormiguero -->
+        <div id="fin-hormiguero-bar" class="hidden">
+          <button type="button" onclick="openAddHormigaModal()" class="btn-add-hormiga border w-full py-1.5 rounded-xl text-xs font-bold active:scale-[0.99] transition">
+            + Añadir Hormiga
+          </button>
+        </div>
 
         <!-- Vista Calendario Mensual de Finanzas -->
         <div id="fin-calendar-wrap" class="hidden space-y-3">
@@ -1105,10 +1145,69 @@
           <h3 id="mi-title" class="text-sm font-bold leading-snug">--</h3>
           <p id="mi-subtitle" class="text-[10px] c-muted uppercase mt-0.5">--</p>
         </div>
-        <button type="button" onclick="closeModal('modal-mov-info')" class="c-muted text-lg px-1">✕</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="mi-del-btn" onclick="deleteFromInfoModal()" title="Eliminar movimiento" class="hidden btn-del-mini">✕</button>
+          <button type="button" onclick="closeModal('modal-mov-info')" class="c-muted text-lg px-1">✕</button>
+        </div>
       </div>
       <div id="mi-body" class="space-y-2 text-xs"></div>
       <div id="mi-actions" class="pt-2 border-t border-zinc-500/20 flex gap-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL AÑADIR HORMIGA -->
+  <div id="modal-add-hormiga" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <form id="form-add-hormiga" class="c-card border w-full max-w-md rounded-2xl p-4 max-h-[90vh] overflow-y-auto space-y-3.5">
+      <div class="flex justify-between items-center pb-1 border-b border-zinc-500/20">
+        <h2 class="text-sm font-bold fcal-egr-cash">Añadir Hormiga</h2>
+        <button type="button" onclick="closeModal('modal-add-hormiga')" class="c-muted text-lg px-1">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-[11px] c-muted mb-1">Monto (S/)</label>
+        <input type="number" step="0.01" id="h-monto" placeholder="0.00" required class="w-full c-input border rounded-xl px-3 py-2.5 text-base font-bold fcal-egr-cash focus:outline-none" />
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-[11px] c-muted">Nombre (opcional)</label>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="setHormigaPreset('Pasaje')" class="c-input border py-1.5 rounded-lg text-xs font-bold hover:opacity-85">🚌 Pasaje</button>
+          <button type="button" onclick="setHormigaPreset('Comida')" class="c-input border py-1.5 rounded-lg text-xs font-bold hover:opacity-85">🍽️ Comida</button>
+        </div>
+        <input type="text" id="h-nombre" placeholder="Si lo dejas vacío se guarda como Hormiga A, B..." class="w-full c-input border rounded-xl px-3 py-2 text-xs focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-[11px] c-muted mb-1">Fecha</label>
+        <input type="date" id="h-fecha" required class="w-full c-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-[11px] c-muted mb-1">Descripción (opcional)</label>
+        <input type="text" id="h-desc" placeholder="Ej: Bus a la U, almuerzo, gaseosa..." class="w-full c-input border rounded-xl px-3 py-2 text-xs focus:outline-none" />
+      </div>
+
+      <button type="submit" class="w-full btn-add-hormiga border font-bold py-2.5 rounded-xl text-sm transition active:scale-[0.99]">
+        Guardar Hormiga
+      </button>
+    </form>
+  </div>
+
+  <!-- MODAL PAPELERA DE RECICLAJE -->
+  <div id="modal-papelera" onclick="if(event.target===this) closeModal('modal-papelera')" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="c-card border w-full max-w-md rounded-2xl p-4 max-h-[85vh] flex flex-col space-y-3">
+      <div class="flex justify-between items-center pb-2 border-b border-zinc-500/20">
+        <div>
+          <h3 class="text-sm font-bold">🗑️ Papelera</h3>
+          <p class="text-[10px] c-muted">Movimientos eliminados (puedes restaurarlos)</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-papelera')" class="c-muted text-lg px-1">✕</button>
+      </div>
+      <div id="papelera-list" class="overflow-y-auto space-y-2 flex-1 pr-0.5"></div>
+      <div class="pt-2 border-t border-zinc-500/20 flex gap-2">
+        <button type="button" id="btn-empty-trash" onclick="emptyPapelera()" class="px-3 py-2 text-xs text-rose-500 border border-rose-500/40 rounded-xl font-bold">Vaciar papelera</button>
+        <button type="button" onclick="closeModal('modal-papelera')" class="flex-1 c-input border py-2 rounded-xl text-xs font-bold">Cerrar</button>
+      </div>
     </div>
   </div>
 
@@ -1939,7 +2038,7 @@
     let currentUid = null;
     let currentUsername = '';
     let unsubs = [];
-    let turnos = [], movimientos = [], deudas = [], ciclos = [];
+    let turnos = [], movimientos = [], deudas = [], ciclos = [], papelera = [];
     let movFilter = 'TODOS';
     let activeDeudaId = null;
     let activeCicloId = null;
@@ -2028,7 +2127,7 @@
       if (!user) {
         currentUid = null;
         currentUsername = '';
-        turnos = []; movimientos = []; deudas = []; ciclos = [];
+        turnos = []; movimientos = []; deudas = []; ciclos = []; papelera = [];
         mallaManual = {};
         selectedMallaCode = null;
         selectedMallaCiclos.clear();
@@ -2080,6 +2179,12 @@
       unsubs.push(onSnapshot(query(userCol('deudas'), orderBy('createdAt', 'desc')), (snap) => {
         deudas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderAll();
+      }));
+
+      unsubs.push(onSnapshot(query(userCol('papelera'), orderBy('deletedAt', 'desc')), (snap) => {
+        papelera = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderPapeleraBadge();
+        if (!document.getElementById('modal-papelera').classList.contains('hidden')) renderPapeleraModal();
       }));
 
       unsubs.push(onSnapshot(query(userCol('ciclos'), orderBy('order', 'asc')), async (snap) => {
@@ -2254,7 +2359,7 @@
 
     window.setMovFilter = (f) => {
       movFilter = f;
-      ['TODOS', 'DEUDAS', 'MONEDERO', 'INGRESOS', 'EGRESOS', 'CALENDARIO'].forEach(k => {
+      ['TODOS', 'DEUDAS', 'HORMIGUERO', 'INGRESOS', 'EGRESOS', 'CALENDARIO'].forEach(k => {
         const el = document.getElementById('mf-' + k);
         if (!el) return;
         if (k === 'CALENDARIO') {
@@ -2268,15 +2373,16 @@
         }
       });
       const isCal = f === 'CALENDARIO';
-      const isMon = f === 'MONEDERO';
+      const isHor = f === 'HORMIGUERO';
       const isDeu = f === 'DEUDAS';
       document.getElementById('fin-calendar-wrap').classList.toggle('hidden', !isCal);
-      document.getElementById('fin-monedero-wrap').classList.toggle('hidden', !isMon);
+      const horBar = document.getElementById('fin-hormiguero-bar');
+      if (horBar) horBar.classList.toggle('hidden', !isHor);
       const deuBar = document.getElementById('fin-deudas-bar');
       if (deuBar) deuBar.classList.toggle('hidden', !isDeu);
-      document.getElementById('mov-list').classList.toggle('hidden', isCal || isMon);
+      document.getElementById('mov-list').classList.toggle('hidden', isCal);
       if (isCal) window.renderFinCalendar();
-      else if (!isMon) renderMovimientos();
+      else renderMovimientos();
     };
 
     document.getElementById('form-movimiento').addEventListener('submit', async (e) => {
@@ -2529,17 +2635,229 @@
       closeModal('modal-add-deuda');
     });
 
+    // ==================== HORMIGUERO (GASTOS HORMIGA) ====================
+    function indexToAlpha(n) {
+      let res = '';
+      let num = n;
+      while (num >= 0) {
+        res = String.fromCharCode(65 + (num % 26)) + res;
+        num = Math.floor(num / 26) - 1;
+      }
+      return res;
+    }
+
+    function getNextHormigaAutoName(fechaISO) {
+      const existingNames = new Set(
+        movimientos
+          .filter(m => m.isHormiga && m.fecha === fechaISO)
+          .map(m => (m.descripcion || '').trim().toUpperCase())
+      );
+      for (let i = 0; i < 700; i++) {
+        const candidate = `Hormiga ${indexToAlpha(i)}`;
+        if (!existingNames.has(candidate.toUpperCase())) return candidate;
+      }
+      return `Hormiga ${Date.now()}`;
+    }
+
+    function fmtDayMonth(iso) {
+      if (!iso) return '--/--';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}` : iso;
+    }
+
+    window.setHormigaPreset = (val) => {
+      document.getElementById('h-nombre').value = val;
+    };
+
+    window.openAddHormigaModal = () => {
+      document.getElementById('form-add-hormiga').reset();
+      document.getElementById('h-fecha').value = todayISO;
+      document.getElementById('modal-add-hormiga').classList.remove('hidden');
+      setTimeout(() => {
+        const el = document.getElementById('h-monto');
+        if (el) el.focus();
+      }, 60);
+    };
+
+    document.getElementById('form-add-hormiga').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUid) return;
+      const monto = parseFloat(document.getElementById('h-monto').value) || 0;
+      if (monto <= 0) return alert('Ingresa un monto válido.');
+      const fecha = document.getElementById('h-fecha').value || todayISO;
+      const rawName = document.getElementById('h-nombre').value.trim();
+      const nombre = rawName || getNextHormigaAutoName(fecha);
+      const nota = document.getElementById('h-desc').value.trim();
+
+      await addDoc(userCol('movimientos'), {
+        fecha,
+        descripcion: nombre,
+        hormigaNota: nota,
+        monto: Number(monto.toFixed(2)),
+        tipo: 'EGRESO INMEDIATO',
+        isHormiga: true,
+        pagado: false,
+        createdAt: Date.now()
+      });
+
+      closeModal('modal-add-hormiga');
+    });
+
+    // ==================== PAPELERA DE RECICLAJE ====================
+    async function moveItemToPapelera(col, id) {
+      let dataObj = null;
+      if (col === 'deudas') dataObj = deudas.find(x => x.id === id);
+      else if (col === 'movimientos') dataObj = movimientos.find(x => x.id === id);
+      if (!dataObj) return;
+
+      const { id: _ignore, ...cleanData } = dataObj;
+      await addDoc(userCol('papelera'), {
+        originCol: col,
+        originId: id,
+        data: cleanData,
+        deletedAt: Date.now(),
+        deletedAtLocal: getLocalDateTimeStr()
+      });
+      await deleteDoc(userDoc(col, id));
+    }
+
+    function renderPapeleraBadge() {
+      const badge = document.getElementById('trash-count-badge');
+      if (!badge) return;
+      badge.textContent = String(papelera.length);
+      badge.classList.toggle('hidden', papelera.length === 0);
+    }
+
+    window.openPapeleraModal = () => {
+      renderPapeleraModal();
+      document.getElementById('modal-papelera').classList.remove('hidden');
+    };
+
+    function renderPapeleraModal() {
+      const listEl = document.getElementById('papelera-list');
+      const emptyBtn = document.getElementById('btn-empty-trash');
+      if (emptyBtn) emptyBtn.classList.toggle('hidden', papelera.length === 0);
+      if (!listEl) return;
+
+      if (!papelera.length) {
+        listEl.innerHTML = '<p class="text-xs c-dim text-center py-8">La papelera está vacía.</p>';
+        return;
+      }
+
+      listEl.innerHTML = papelera.map(p => {
+        const d = p.data || {};
+        const isDeudaCuotas = p.originCol === 'deudas';
+        const titulo = isDeudaCuotas ? (d.nombre || 'Deuda') : (d.descripcion || 'Movimiento');
+        const monto = isDeudaCuotas ? Number(d.total || 0) : Number(d.monto || 0);
+        const tipoLbl = isDeudaCuotas ? 'DEUDA EN CUOTAS' : (d.isHormiga ? 'HORMIGA' : (d.tipo || 'MOVIMIENTO'));
+        const fechaLbl = isDeudaCuotas ? (d.cuotas?.[0]?.fecha ? fmtDate(d.cuotas[0].fecha) : '--') : fmtDate(d.fecha);
+
+        return `
+          <div class="c-input border rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded c-card border c-muted">${tipoLbl}</span>
+                <span class="text-[10px] c-dim">${fechaLbl}</span>
+              </div>
+              <p class="font-bold truncate">${titulo}</p>
+              <p class="text-[10px] c-muted">${fmtSoles(monto)} · Borrado: ${p.deletedAtLocal || ''}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="restoreFromPapelera('${p.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold c-accent-bg">↺ Restaurar</button>
+              <button type="button" onclick="purgePapeleraItem('${p.id}')" title="Borrar definitivamente" class="btn-del-mini">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    window.restoreFromPapelera = async (trashId) => {
+      const entry = papelera.find(x => x.id === trashId);
+      if (!entry || !entry.originCol || !entry.data) return;
+      await addDoc(userCol(entry.originCol), entry.data);
+      await deleteDoc(userDoc('papelera', trashId));
+    };
+
+    window.purgePapeleraItem = async (trashId) => {
+      if (!confirm('¿Eliminar definitivamente de la papelera?')) return;
+      await deleteDoc(userDoc('papelera', trashId));
+    };
+
+    window.emptyPapelera = async () => {
+      if (!papelera.length || !confirm('¿Vaciar toda la papelera definitivamente?')) return;
+      for (const p of papelera) {
+        await deleteDoc(userDoc('papelera', p.id));
+      }
+    };
+
     // ==================== BURBUJA FLOTANTE DE INFORMACIÓN (i) ====================
+    let activeInfoTarget = null;
+
+    window.deleteFromInfoModal = async () => {
+      if (!activeInfoTarget) return;
+      const { col, id } = activeInfoTarget;
+      if (!col || !id) return;
+      if (!confirm('¿Eliminar este movimiento y enviarlo a la papelera?')) return;
+      await moveItemToPapelera(col, id);
+      activeInfoTarget = null;
+      closeModal('modal-mov-info');
+    };
+
     window.openMovInfoModal = (kind, id) => {
+      const titleEl = document.getElementById('mi-title');
+      const subEl = document.getElementById('mi-subtitle');
+      const bodyEl = document.getElementById('mi-body');
+      const actEl = document.getElementById('mi-actions');
+      const delBtn = document.getElementById('mi-del-btn');
+
+      const row = (label, value, cls = '') => `
+        <div class="c-input border rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="c-muted">${label}</span>
+          <span class="font-bold text-right ${cls}">${value}</span>
+        </div>`;
+
+      // Caso especial: Grupo diario de hormigas ("Hormiga DD/MM")
+      if (kind === 'hormiga_day') {
+        activeInfoTarget = null;
+        if (delBtn) delBtn.classList.add('hidden');
+        const dayHormigas = movimientos
+          .filter(m => m.isHormiga && m.fecha === id)
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        const totalDia = dayHormigas.reduce((a, m) => a + Number(m.monto || 0), 0);
+
+        titleEl.textContent = `Hormiga ${fmtDayMonth(id)}`;
+        subEl.textContent = `${fmtDate(id)} · ${dayHormigas.length} ${dayHormigas.length === 1 ? 'gasto' : 'gastos'}`;
+
+        const rows = [row('Total del día', fmtSoles(totalDia), 'fcal-egr-cash')];
+        dayHormigas.forEach(h => {
+          rows.push(`
+            <div onclick="openMovInfoModal('mov', '${h.id}')" class="c-input border rounded-xl px-3 py-2 flex items-center justify-between gap-2 cursor-pointer hover:opacity-90 transition">
+              <div class="min-w-0">
+                <p class="font-bold truncate">${h.descripcion}</p>
+                ${h.hormigaNota ? `<p class="text-[10px] c-dim truncate">${h.hormigaNota}</p>` : ''}
+              </div>
+              <span class="font-bold fcal-egr-cash whitespace-nowrap">- ${fmtSoles(h.monto)}</span>
+            </div>`);
+        });
+
+        bodyEl.innerHTML = rows.join('');
+        actEl.innerHTML = `
+          <button type="button" onclick="closeModal('modal-mov-info'); setMovFilter('HORMIGUERO')" class="flex-1 btn-add-hormiga border py-2 rounded-xl text-xs font-bold">Ir al Hormiguero →</button>
+          <button type="button" onclick="closeModal('modal-mov-info')" class="px-4 c-input border py-2 rounded-xl text-xs font-bold">Cerrar</button>`;
+        document.getElementById('modal-mov-info').classList.remove('hidden');
+        return;
+      }
+
       let item = null;
       if (kind === 'deuda_cuotas') item = deudas.find(x => x.id === id);
       else item = movimientos.find(x => x.id === id);
       if (!item) return;
 
+      activeInfoTarget = { col: kind === 'deuda_cuotas' ? 'deudas' : 'movimientos', id: item.id };
+      if (delBtn) delBtn.classList.remove('hidden');
+
       const groupId = item.loanGroupId || item.loanMeta?.loanGroupId || null;
       const meta = item.loanMeta || null;
 
-      // Buscar registros vinculados en vivo si tiene loanGroupId
       const linkedCuotasDebt = kind === 'deuda_cuotas'
         ? item
         : (groupId ? deudas.find(d => d.loanGroupId === groupId) : null);
@@ -2551,17 +2869,6 @@
       const linkedIncome = (kind === 'mov' && item.tipo === 'INGRESO INMEDIATO' && groupId)
         ? item
         : (groupId ? movimientos.find(m => m.loanGroupId === groupId && m.tipo === 'INGRESO INMEDIATO') : null);
-
-      const titleEl = document.getElementById('mi-title');
-      const subEl = document.getElementById('mi-subtitle');
-      const bodyEl = document.getElementById('mi-body');
-      const actEl = document.getElementById('mi-actions');
-
-      const row = (label, value, cls = '') => `
-        <div class="c-input border rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-          <span class="c-muted">${label}</span>
-          <span class="font-bold text-right ${cls}">${value}</span>
-        </div>`;
 
       const rows = [];
       let actionsHtml = `<button type="button" onclick="closeModal('modal-mov-info')" class="flex-1 c-input border py-2 rounded-xl text-xs font-bold">Cerrar</button>`;
@@ -2615,11 +2922,11 @@
           rows.push(row('Estado', paid ? 'Pagada' : getDueLabel(linkedDirectDebt.fecha, false), paid ? 'fcal-deu-paid' : (isDateExpired(linkedDirectDebt.fecha, false) ? 'fcal-deu-exp' : 'fcal-deu-pend')));
         }
       } else {
-        // Movimiento estándar (sin préstamo vinculado)
         titleEl.textContent = item.descripcion || '--';
-        subEl.textContent = item.tipo || 'Movimiento';
+        subEl.textContent = item.isHormiga ? 'Gasto Hormiga (Egreso Cash)' : (item.tipo || 'Movimiento');
         rows.push(row('Fecha', fmtDate(item.fecha)));
-        rows.push(row('Monto', fmtSoles(item.monto)));
+        rows.push(row('Monto', fmtSoles(item.monto), item.isHormiga ? 'fcal-egr-cash' : ''));
+        if (item.hormigaNota) rows.push(row('Descripción', item.hormigaNota));
         if (item.banco) rows.push(row('Banco / Cuenta', item.banco, 'fcal-ing-card'));
         if (item.tipo === 'DEUDA POR CANCELAR' || item.tipo === 'COMPRA PENDIENTE') {
           const paid = !!item.pagado;
@@ -2688,8 +2995,8 @@
     };
 
     window.deleteActiveDeuda = async () => {
-      if (!activeDeudaId || !confirm('¿Eliminar esta deuda completa?')) return;
-      await deleteDoc(userDoc('deudas', activeDeudaId));
+      if (!activeDeudaId || !confirm('¿Eliminar esta deuda completa y enviarla a la papelera?')) return;
+      await moveItemToPapelera('deudas', activeDeudaId);
       closeDeudaModal();
     };
 
@@ -4124,7 +4431,46 @@
     function renderMovimientos() {
       const unified = [];
 
+      if (movFilter === 'HORMIGUERO') {
+        // En Hormiguero: mostrar cada gasto hormiga individual (más reciente primero)
+        const hormigas = movimientos
+          .filter(m => m.isHormiga)
+          .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || ((b.createdAt || 0) - (a.createdAt || 0)));
+
+        document.getElementById('mov-list').innerHTML = hormigas.map(m => `
+          <div class="c-card border rounded-xl p-3 flex items-center justify-between gap-2">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border mov-badge-egreso">HORMIGA</span>
+                <span class="text-[11px] c-dim">${fmtDate(m.fecha)}</span>
+              </div>
+              <p class="text-xs font-medium truncate">${m.descripcion}</p>
+              ${m.hormigaNota ? `<p class="text-[10px] c-dim truncate">${m.hormigaNota}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <p class="text-sm font-bold fcal-egr-cash">- ${fmtSoles(m.monto)}</p>
+              <button type="button" onclick="openMovInfoModal('mov', '${m.id}')" title="Información" class="info-icon-btn c-muted">i</button>
+              <button type="button" onclick="openEditMov('${m.id}')" title="Editar" class="c-muted text-xs px-1 hover:opacity-75">✎</button>
+            </div>
+          </div>`).join('') || '<p class="text-xs c-dim text-center py-6">Sin gastos hormiga registrados aún.</p>';
+
+        if (window.renderDebtTreemap) window.renderDebtTreemap();
+        return;
+      }
+
+      // Para Todos / Deudas / Ingresos / Egresos:
+      // 1. Movimientos normales (excluyendo hormigas individuales)
+      // 2. Hormigas agrupadas por fecha en "Hormiga DD/MM"
+      const hormigaByDate = {};
       movimientos.forEach(m => {
+        if (m.isHormiga) {
+          const f = m.fecha || todayISO;
+          if (!hormigaByDate[f]) hormigaByDate[f] = { fecha: f, total: 0, count: 0, latestTs: 0 };
+          hormigaByDate[f].total += Number(m.monto || 0);
+          hormigaByDate[f].count += 1;
+          if ((m.createdAt || 0) > hormigaByDate[f].latestTs) hormigaByDate[f].latestTs = m.createdAt || 0;
+          return;
+        }
         const isDeuda = m.tipo === 'DEUDA POR CANCELAR';
         unified.push({
           kind: 'mov',
@@ -4136,6 +4482,21 @@
           monto: Number(m.monto || 0),
           pagado: !!m.pagado,
           isPendingDebt: isDeuda && !m.pagado
+        });
+      });
+
+      Object.values(hormigaByDate).forEach(hg => {
+        unified.push({
+          kind: 'hormiga_day',
+          id: hg.fecha,
+          fecha: hg.fecha,
+          createdAt: hg.latestTs,
+          tipo: 'EGRESO INMEDIATO',
+          descripcion: `Hormiga ${fmtDayMonth(hg.fecha)}`,
+          monto: Number(hg.total.toFixed(2)),
+          count: hg.count,
+          pagado: false,
+          isPendingDebt: false
         });
       });
 
@@ -4163,9 +4524,6 @@
         });
       });
 
-      // Orden: deudas ya pagadas siempre al final.
-      // En "Por vencer" (PENDIENTES): pendientes por fecha más próxima a vencer primero.
-      // En "Todos" / "Ingresos" / "Salidas": todo combinado en orden de fecha (más reciente primero).
       const isPaidDebt = (x) => (x.kind === 'deuda_cuotas' || x.tipo === 'DEUDA POR CANCELAR') && x.pagado;
       unified.sort((a, b) => {
         const aPaid = isPaidDebt(a);
@@ -4180,13 +4538,30 @@
 
       const filtrados = unified.filter(item => {
         if (movFilter === 'INGRESOS') return item.kind === 'mov' && item.tipo.startsWith('INGRESO');
-        if (movFilter === 'EGRESOS') return item.kind === 'mov' && (item.tipo.startsWith('EGRESO') || item.tipo.startsWith('SALIDA'));
+        if (movFilter === 'EGRESOS') return (item.kind === 'hormiga_day') || (item.kind === 'mov' && (item.tipo.startsWith('EGRESO') || item.tipo.startsWith('SALIDA')));
         if (movFilter === 'DEUDAS') return item.kind === 'deuda_cuotas' || item.tipo === 'DEUDA POR CANCELAR' || item.tipo === 'COMPRA PENDIENTE';
         return true;
       });
 
       document.getElementById('mov-list').innerHTML = filtrados.map(item => {
         const badgeCls = getMovBadgeClass(item.tipo, item.pagado);
+
+        if (item.kind === 'hormiga_day') {
+          return `
+            <div class="c-card border rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded border mov-badge-egreso">EGRESO INMEDIATO</span>
+                  <span class="text-[11px] c-dim">${fmtDate(item.fecha)}</span>
+                </div>
+                <p class="text-xs font-bold">${item.descripcion}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-bold fcal-egr-cash">- ${fmtSoles(item.monto)}</p>
+                <button type="button" onclick="openMovInfoModal('hormiga_day', '${item.id}')" title="Ver desglose del día" class="info-icon-btn c-muted">i</button>
+              </div>
+            </div>`;
+        }
 
         if (item.kind === 'deuda_cuotas') {
           const pct = item.totalCuotas ? Math.round((item.pagadas / item.totalCuotas) * 100) : 0;
@@ -4248,7 +4623,6 @@
               </div>
               <button type="button" onclick="openMovInfoModal('mov', '${item.id}')" title="Información" class="info-icon-btn c-muted">i</button>
               <button type="button" onclick="openEditMov('${item.id}')" title="Editar" class="c-muted text-xs px-1 hover:opacity-75">✎</button>
-              <button type="button" onclick="deleteDocItem('movimientos', '${item.id}')" class="c-dim text-xs px-1">✕</button>
             </div>
           </div>`;
       }).join('') || '<p class="text-xs c-dim text-center py-6">Sin registros en este filtro.</p>';
@@ -4267,9 +4641,11 @@
       document.getElementById('fcal-day-sub').textContent = getDiaSemana(iso);
 
       document.getElementById('fcal-day-list').innerHTML = items.map(it => {
-        const clickAct = it.kind === 'deuda_cuotas'
-          ? `closeModal('modal-fcal-day'); openDeudaModal('${it.id}')`
-          : `closeModal('modal-fcal-day'); openEditMov('${it.id}')`;
+        const clickAct = it.kind === 'hormiga_day'
+          ? `closeModal('modal-fcal-day'); openMovInfoModal('hormiga_day', '${it.id}')`
+          : (it.kind === 'deuda_cuotas'
+            ? `closeModal('modal-fcal-day'); openDeudaModal('${it.id}')`
+            : `closeModal('modal-fcal-day'); openMovInfoModal('mov', '${it.id}')`);
         const strike = it.paid ? 'line-through opacity-75' : '';
         return `
           <div onclick="${clickAct}" class="c-input border rounded-xl px-3 py-2 flex items-center justify-between gap-2 cursor-pointer hover:opacity-90 transition">
@@ -4309,11 +4685,18 @@
         return dateTotals[iso];
       };
 
+      const calHormigaSum = {};
       movimientos.forEach(m => {
         const d = ensureDay(m.fecha);
         if (!d) return;
         const val = Number(m.monto || 0);
         const isCard = isCardTipo(m.tipo);
+
+        if (m.isHormiga) {
+          d.egrCash += val;
+          calHormigaSum[m.fecha] = (calHormigaSum[m.fecha] || 0) + val;
+          return;
+        }
 
         if (m.tipo.startsWith('INGRESO')) {
           if (isCard) {
@@ -4344,6 +4727,21 @@
           }
         }
       });
+
+      if (showEgr) {
+        Object.keys(calHormigaSum).forEach(iso => {
+          if (calHormigaSum[iso] > 0 && dayItems[iso]) {
+            dayItems[iso].push({
+              kind: 'hormiga_day',
+              id: iso,
+              label: `Hormiga ${fmtDayMonth(iso)}`,
+              monto: Number(calHormigaSum[iso].toFixed(2)),
+              colorCls: 'fcal-egr-cash',
+              paid: false
+            });
+          }
+        });
+      }
 
       deudas.forEach(de => {
         const cuotas = de.cuotas || [];

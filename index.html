@@ -455,7 +455,7 @@
           <div class="c-card border rounded-2xl p-4">
             <p class="text-xs c-muted">Disponible Total</p>
             <p id="kpi-disponible" class="text-xl lg:text-2xl font-bold c-accent-text mt-1">S/ 0,00</p>
-            <p class="text-[10px] c-dim mt-0.5">Efectivo + Cuentas</p>
+            <p class="text-[10px] c-dim mt-0.5">Solo efectivo (Cash)</p>
           </div>
           <div class="c-card border rounded-2xl p-4">
             <p class="text-xs c-muted">Trabajo Por Cobrar</p>
@@ -779,10 +779,18 @@
           <div id="fin-treemap-box" class="relative w-full h-44 sm:h-56 rounded-xl overflow-hidden c-input border"></div>
         </div>
 
-        <!-- Botón central para abrir el formulario de registro -->
-        <button type="button" onclick="openAddMovModal()" class="w-full c-btn-primary font-bold py-2.5 rounded-xl text-xs shadow-md active:scale-[0.99] transition">
-          + Agregar Movimiento / Deuda
-        </button>
+        <!-- Botón central para abrir el formulario de registro + Exportar TXT / Copiar -->
+        <div class="flex gap-2">
+          <button type="button" onclick="openAddMovModal()" class="flex-1 c-btn-primary font-bold py-2.5 rounded-xl text-xs shadow-md active:scale-[0.99] transition">
+            + Agregar Movimiento / Deuda
+          </button>
+          <button type="button" onclick="exportFinanzasTxt()" title="Descargar resumen completo en .txt" class="c-card border px-3 py-2.5 rounded-xl text-xs font-bold c-accent-text active:scale-95 transition whitespace-nowrap">
+            📄 .TXT
+          </button>
+          <button type="button" id="btn-copy-fin" onclick="copyFinanzasTxt()" title="Copiar texto para pegar en Gemini" class="c-card border px-3 py-2.5 rounded-xl text-xs font-bold c-muted active:scale-95 transition whitespace-nowrap">
+            📋 Copiar
+          </button>
+        </div>
 
         <!-- Filtros rápidos -->
         <div class="flex gap-1.5 overflow-x-auto pb-0.5">
@@ -3081,11 +3089,11 @@
       let deudasCuotasRestante = 0;
       deudas.forEach(d => (d.cuotas || []).forEach(c => { if (!c.pagada) deudasCuotasRestante += Number(c.monto || 0); }));
 
-      document.getElementById('kpi-disponible').textContent = fmtSoles(accInm + accBcp + accIo + accRipley);
+      const dispTotal = accInm;
+      document.getElementById('kpi-disponible').textContent = fmtSoles(dispTotal);
       document.getElementById('kpi-por-cobrar').textContent = fmtSoles(porCobrar);
       document.getElementById('kpi-cobrado-sub').textContent = `Cobrado: ${fmtSoles(cobrado)}`;
       document.getElementById('kpi-deudas').textContent = fmtSoles(deudasCuotasRestante + deudasMov);
-      const dispTotal = accInm + accBcp + accIo + accRipley;
       const deudaTotal = deudasCuotasRestante + deudasMov;
       document.getElementById('acc-inmediato').textContent = fmtSoles(accInm);
       document.getElementById('acc-bcp').textContent = fmtSoles(accBcp);
@@ -3189,6 +3197,123 @@
     }
 
     // ==================== LISTA UNIFICADA DE FINANZAS (Con colores exactos) ====================
+    // ==================== EXPORTAR FINANZAS (.TXT Y COPIAR) ====================
+    function buildFinanzasExportText() {
+      const isDio = currentUsername === 'dionila';
+      let accInm = 0, accBcp = 0, accIo = 0, accRipley = 0, deudasMov = 0;
+      movimientos.forEach(m => {
+        const val = Number(m.monto || 0);
+        if (m.tipo === 'INGRESO INMEDIATO') accInm += val;
+        if (m.tipo === 'EGRESO INMEDIATO') accInm -= val;
+        if (m.tipo === 'INGRESO BCP') accBcp += val;
+        if (m.tipo === 'SALIDA BCP') accBcp -= val;
+        if (m.tipo === 'INGRESO IO') accIo += val;
+        if (m.tipo === 'SALIDA IO') accIo -= val;
+        if (m.tipo === 'INGRESO RIPLEY') accRipley += val;
+        if (m.tipo === 'SALIDA RIPLEY') accRipley -= val;
+        if (m.tipo === 'DEUDA POR CANCELAR' && !m.pagado) deudasMov += val;
+      });
+      let deudasCuotasRest = 0;
+      deudas.forEach(d => (d.cuotas || []).forEach(c => { if (!c.pagada) deudasCuotasRest += Number(c.monto || 0); }));
+
+      const lines = [];
+      lines.push(`=== REPORTE DE FINANZAS (${currentUsername.toUpperCase()}) ===`);
+      lines.push(`Fecha de corte: ${fmtDate(todayISO)}`);
+      lines.push('');
+      lines.push('--- RESUMEN ---');
+      lines.push(`Disponible (Cash): ${fmtSoles(accInm)}`);
+      lines.push(`Debo Total: ${fmtSoles(deudasCuotasRest + deudasMov)}`);
+      if (!isDio) {
+        lines.push(`Tarjeta BCP: ${fmtSoles(accBcp)}`);
+        lines.push(`Tarjeta iO: ${fmtSoles(accIo)}`);
+      }
+      lines.push(`Tarjeta Ripley: ${fmtSoles(accRipley)}`);
+      lines.push('');
+
+      // 1. Deudas en cuotas
+      lines.push('--- DEUDAS EN CUOTAS ---');
+      if (!deudas.length) {
+        lines.push('(Sin deudas en cuotas)');
+      } else {
+        const deudasOrd = [...deudas].sort((a, b) => {
+          const pa = (a.cuotas || []).find(c => !c.pagada)?.fecha || '9999-99-99';
+          const pb = (b.cuotas || []).find(c => !c.pagada)?.fecha || '9999-99-99';
+          return pa.localeCompare(pb);
+        });
+        deudasOrd.forEach(d => {
+          const cuotas = d.cuotas || [];
+          const pagadas = cuotas.filter(c => c.pagada).length;
+          const rest = cuotas.filter(c => !c.pagada).reduce((a, c) => a + Number(c.monto || 0), 0);
+          const estadoGen = pagadas === cuotas.length && cuotas.length > 0 ? 'COMPLETADA' : `Resta ${fmtSoles(rest)}`;
+          lines.push(`* ${d.nombre} | Total: ${fmtSoles(d.total)} | ${estadoGen} (${pagadas}/${cuotas.length} pagadas)`);
+          cuotas.forEach(c => {
+            const st = c.pagada ? 'PAGADA' : `PENDIENTE - ${getDueLabel(c.fecha, false)}`;
+            lines.push(`   - Cuota #${c.numero}: ${fmtDate(c.fecha)} | ${fmtSoles(c.monto)} | [${st}]`);
+          });
+        });
+      }
+      lines.push('');
+
+      // 2. Deudas directas y compras pendientes
+      const deudasDir = movimientos.filter(m => m.tipo === 'DEUDA POR CANCELAR' || m.tipo === 'COMPRA PENDIENTE');
+      lines.push('--- DEUDAS DIRECTAS Y COMPRAS PENDIENTES ---');
+      if (!deudasDir.length) {
+        lines.push('(Sin registros)');
+      } else {
+        const ordDir = [...deudasDir].sort((a, b) => {
+          if (!!a.pagado !== !!b.pagado) return a.pagado ? 1 : -1;
+          return (a.fecha || '').localeCompare(b.fecha || '');
+        });
+        ordDir.forEach(m => {
+          const st = m.pagado ? 'PAGADA' : (m.tipo === 'DEUDA POR CANCELAR' ? `PENDIENTE - ${getDueLabel(m.fecha, false)}` : 'PENDIENTE');
+          lines.push(`- ${fmtDate(m.fecha)} | ${m.descripcion} | ${fmtSoles(m.monto)} | ${m.tipo} | [${st}]`);
+        });
+      }
+      lines.push('');
+
+      // 3. Historial de ingresos y salidas
+      const histMovs = movimientos.filter(m => m.tipo !== 'DEUDA POR CANCELAR' && m.tipo !== 'COMPRA PENDIENTE');
+      lines.push('--- INGRESOS Y SALIDAS ---');
+      if (!histMovs.length) {
+        lines.push('(Sin movimientos)');
+      } else {
+        histMovs.forEach(m => {
+          const signo = m.tipo.startsWith('INGRESO') ? '+' : '-';
+          lines.push(`- ${fmtDate(m.fecha)} | ${m.tipo} | ${m.descripcion} | ${signo}${fmtSoles(m.monto)}`);
+        });
+      }
+
+      return lines.join('\n');
+    }
+
+    window.exportFinanzasTxt = () => {
+      const text = buildFinanzasExportText();
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `finanzas_${currentUsername || 'control'}_${todayISO}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+
+    window.copyFinanzasTxt = async () => {
+      const text = buildFinanzasExportText();
+      try {
+        await navigator.clipboard.writeText(text);
+        const btn = document.getElementById('btn-copy-fin');
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = '✓ Copiado';
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        }
+      } catch (err) {
+        alert('No se pudo copiar automáticamente. Usa el botón .TXT para descargar.');
+      }
+    };
+
     function getMovBadgeClass(tipo, isPaid) {
       // Tarjetas (IO, BCP, RIPLEY) y Compra pendiente -> en blanco/neutro por ahora
       if (tipo.includes('IO') || tipo.includes('BCP') || tipo.includes('RIPLEY') || tipo === 'COMPRA PENDIENTE') {
@@ -3349,14 +3474,19 @@
         });
       });
 
-      // Orden inteligente: primero deudas pendientes ordenadas por las más próximas a vencer (o ya expiradas), luego el resto por fecha reciente
+      // Orden: deudas ya pagadas siempre al final.
+      // En "Por vencer" (PENDIENTES): pendientes por fecha más próxima a vencer primero.
+      // En "Todos" / "Ingresos" / "Salidas": todo combinado en orden de fecha (más reciente primero).
+      const isPaidDebt = (x) => (x.kind === 'deuda_cuotas' || x.tipo === 'DEUDA POR CANCELAR') && x.pagado;
       unified.sort((a, b) => {
-        if (a.isPendingDebt && !b.isPendingDebt) return -1;
-        if (!a.isPendingDebt && b.isPendingDebt) return 1;
-        if (a.isPendingDebt && b.isPendingDebt) {
+        const aPaid = isPaidDebt(a);
+        const bPaid = isPaidDebt(b);
+        if (aPaid !== bPaid) return aPaid ? 1 : -1;
+
+        if (movFilter === 'PENDIENTES' && !aPaid && !bPaid) {
           return (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99');
         }
-        return b.fecha.localeCompare(a.fecha) || (b.createdAt - a.createdAt);
+        return (b.fecha || '').localeCompare(a.fecha || '') || (b.createdAt - a.createdAt);
       });
 
       const filtrados = unified.filter(item => {
